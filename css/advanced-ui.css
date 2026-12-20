@@ -1,0 +1,157 @@
+/* ==================================================
+ * 高度な計画編集（従来の文字ｻｲｽﾞ・余白のﾙｰﾙに合わせる）
+ * ================================================== */
+.advanced-actions{display:grid;gap:12px;padding:10px 0}
+.advanced-action-group{border:1px solid #dce7ed;background:#fff;border-radius:8px;padding:10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.advanced-action-group strong{flex-basis:100%;font-size:14px}
+.advanced-action-group label{font-size:13px;display:grid;gap:4px}
+.advanced-action-group input,.advanced-action-group select{max-width:260px;font-size:14px}
+.advanced-action-group summary{cursor:pointer;font-size:14px;font-weight:650}
+.advanced-action-group details{width:100%}
+.advanced-rule{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #e2eaf0;padding:5px 0;font-size:12px}
+#advanced-hour-list,#advanced-down-list{min-width:240px;max-height:180px;overflow:auto}
+.advanced-material-table{width:100%;border-collapse:collapse;font-size:12px}
+.advanced-material-table th,.advanced-material-table td{border-bottom:1px solid #dde6ec;padding:5px 7px;text-align:left}
+.advanced-progress{position:absolute;left:0;bottom:0;height:6px;background:#2f9465;opacity:.95;border-radius:2px;z-index:4;pointer-events:none}
+.advanced-locked{position:absolute;right:24px;top:0;font-size:12px;z-index:5;pointer-events:none}
+.plan-is-locked{box-shadow:inset 0 0 0 2px #66717c}
+.plan-label-locked::after{content:' 🔒';font-size:12px}
+.advanced-context-menu{position:fixed;z-index:100000;background:#fff;color:#234;border:1px solid #c6d6e1;box-shadow:0 6px 24px #0003;border-radius:8px;padding:8px;display:grid;min-width:220px;max-width:300px;gap:4px}
+.advanced-context-menu[hidden]{display:none}
+.advanced-context-menu strong{font-size:13px;line-height:1.45}
+.advanced-context-menu p{font-size:12px;margin:0;color:#586a7d}
+.advanced-context-menu button{display:block;text-align:left;background:#f4f8fb;border:0;border-radius:4px;padding:7px 9px;font-size:13px}
+.advanced-context-menu button:hover{background:#e0f1fa}
+#advanced-message:not(:empty){font-size:13px;color:#344c5e}
+#editor-shift-followers{accent-color:#277a8e}
+
+.advanced-collapsed-count{display:inline;margin-inline-start:6px;font-weight:500;color:#687d90;font-size:11px}
+
+/* 2026-11-23: 右ｸﾘｯｸからの付帯作業6種類は2列で省ｽﾍﾟｰｽ表示。 */
+.advanced-context-menu{max-height:min(82vh,620px);overflow-y:auto;overscroll-behavior:contain}
+.advanced-context-aux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:3px 0;min-width:0}
+.advanced-context-aux button{min-width:0;text-align:center!important;border:1px solid #d4e3ea!important;min-height:34px}
+
+/* 権限のある計画にだけ表示する右ｸﾘｯｸ削除。最後の危険操作として赤で強調。 */
+.advanced-context-menu button.advanced-context-delete{color:#aa2020!important;background:#fff2f2!important;border:1px solid #e5b1b1!important;font-weight:750;min-height:34px;margin-top:4px}
+.advanced-context-menu button.advanced-context-delete:hover,.advanced-context-menu button.advanced-context-delete:focus-visible{background:#ffe0e0!important;border-color:#bc4545!important;outline-offset:2px}
+/* 右ｸﾘｯｸ操作を用途別にまとめ、同じ線画ｱｲｺﾝと余白で探しやすくする。 */
+.advanced-context-menu{width:min(340px,calc(100vw - 12px));max-width:none;gap:0;padding:6px;max-height:min(78vh,660px)}
+.advanced-context-heading{min-width:0;padding:5px 7px 8px;border-bottom:1px solid #d9e5eb}
+.advanced-context-heading strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#173b55}
+.advanced-context-heading p{line-height:1.4;margin-top:3px}
+.advanced-context-section{display:grid;gap:2px;min-width:0;padding:6px 0;border-bottom:1px solid #e2ebef}
+.advanced-context-section:last-of-type{border-bottom:0}
+.advanced-context-section-title{padding:0 7px 3px;color:#577387;font-size:11px;font-weight:700}
+.advanced-context-menu .advanced-context-section button{display:flex;align-items:center;gap:8px;min-width:0;width:100%;min-height:33px;padding:5px 8px;background:transparent;border:1px solid transparent;border-radius:5px;color:#264459;line-height:1.35}
+.advanced-context-menu .advanced-context-section button:hover,.advanced-context-menu .advanced-context-section button:focus-visible{background:#edf5f8;border-color:#c8dfe9}
+.advanced-context-menu .advanced-context-section button>.app-icon{width:16px;height:16px;flex:0 0 16px;color:#3c718a}
+.advanced-context-menu .advanced-context-section button.advanced-context-delete{margin-top:2px}
+.advanced-context-menu .advanced-context-section button.advanced-context-delete>.app-icon{color:#aa2020}
+.advanced-context-aux button{display:flex!important;align-items:center;justify-content:center;gap:5px}
+.advanced-context-aux button>.app-icon{width:14px;height:14px;flex:0 0 14px}
+
+/* 計画管理・一括操作：共通のｺﾝﾊﾟｸﾄな分類ﾚｲｱｳﾄ。 */
+#planning-workbench .operation-card #board-batch,
+#planning-workbench .operation-card #planning-extras-panel{padding:0;margin:0;border:0;background:transparent;box-shadow:none;min-width:0}
+#planning-workbench .operation-card .board-batch-controls,
+#planning-workbench .operation-card .advanced-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:7px 0;margin:0;min-width:0;align-items:stretch}
+#planning-workbench .operation-group{--op-ink:#36536c;--op-bg:#edf3f8;--op-line:#cbdce8;box-sizing:border-box;min-width:0;margin:0;padding:8px;border:1px solid var(--op-line);border-radius:7px;background:#fff;display:block;overflow-wrap:anywhere}
+#planning-workbench .op-state{--op-ink:#17685e;--op-bg:#e6f5f0;--op-line:#b8ded1}
+#planning-workbench .op-time{--op-ink:#275d9b;--op-bg:#eaf2fe;--op-line:#c2d7f1}
+#planning-workbench .op-save{--op-ink:#645198;--op-bg:#f1eef9;--op-line:#d9cfee}
+#planning-workbench .op-warning{--op-ink:#93551b;--op-bg:#fff3df;--op-line:#ecd1a4}
+#planning-workbench .op-danger{--op-ink:#a12c35;--op-bg:#fff0f0;--op-line:#efc0c4}
+#planning-workbench .operation-heading{display:flex;align-items:center;gap:6px;min-height:29px;line-height:1.35;padding:5px 7px;margin:-8px -8px 8px;background:var(--op-bg);color:var(--op-ink);font-size:13px;font-weight:700;border-bottom:1px solid var(--op-line);border-radius:6px 6px 0 0;box-sizing:border-box;list-style:none}
+#planning-workbench .operation-heading>span{font-size:15px;flex:none;width:17px;text-align:center}
+#planning-workbench .operation-heading strong{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:700;color:var(--op-ink)}
+#planning-workbench details.operation-group{margin:0!important;padding:0 8px 8px}
+#planning-workbench details.operation-group:not([open]){padding-bottom:0}
+#planning-workbench details.operation-group>summary{cursor:pointer;margin-top:0}
+#planning-workbench details.operation-group>summary::-webkit-details-marker{display:none}
+#planning-workbench details.operation-group>summary::after{content:'⌄';margin-left:auto;font-size:16px;flex:none}
+#planning-workbench details.operation-group[open]>summary::after{transform:rotate(180deg)}
+#planning-workbench details.operation-group:not([open])>summary{margin-bottom:0;border-bottom:0;border-radius:6px}
+#planning-workbench .operation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:end;min-width:0}
+#planning-workbench .operation-group .operation-full{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}
+#planning-workbench .operation-group label{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-width:0;font-size:12px;font-weight:600;line-height:1.35;grid-column:auto}
+#planning-workbench .operation-group label.operation-full{grid-column:1/-1}
+#planning-workbench .operation-group input:not([type=checkbox]),#planning-workbench .operation-group select{display:block;width:100%;min-width:0;max-width:100%;min-height:34px;height:34px;box-sizing:border-box;padding:4px 7px;font-size:13px}
+#planning-workbench .operation-group button{width:100%;min-width:0;max-width:100%;min-height:34px;box-sizing:border-box;padding:5px 7px;display:flex;align-items:center;justify-content:center;white-space:normal;text-align:center;line-height:1.35;font-size:12px;font-weight:650;color:var(--op-ink);background:var(--op-bg);border:1px solid var(--op-line);border-radius:5px;overflow-wrap:anywhere}
+#planning-workbench .operation-group button:hover:not(:disabled){filter:brightness(.96);border-color:var(--op-ink)}
+#planning-workbench .operation-group button:focus-visible{outline:2px solid var(--op-ink);outline-offset:2px}
+#planning-workbench .operation-group button:disabled{opacity:.5;cursor:not-allowed}
+#planning-workbench .operation-group button.operation-warning{color:#93551b;background:#fff3df;border-color:#ecd1a4}
+#planning-workbench .operation-group button.danger{color:white;background:#b8323c;border-color:#b8323c}
+#planning-workbench .operation-group .operation-check{display:flex;flex-direction:row;align-items:center;gap:6px;min-height:29px}
+#planning-workbench .operation-group input[type=checkbox]{width:16px;min-width:16px;height:16px;min-height:16px;margin:0;flex:none;accent-color:#275d9b}
+#planning-workbench .operation-note{display:block;font-size:11px;color:#607382;line-height:1.4;margin:2px 0 5px}
+#planning-workbench .operation-divider{border-top:1px solid #e2e8ee;padding-top:7px;margin-top:2px}
+#planning-workbench .operation-results{min-width:0;max-width:100%;max-height:160px;overflow:auto;font-size:12px;background:#f8fafc;border-radius:4px;padding:5px}
+#planning-workbench .operation-results:empty{display:none}
+#planning-workbench .operation-results p{margin:4px 0}
+#planning-workbench .operation-results .advanced-rule{align-items:start;gap:6px}
+#planning-workbench .operation-results .advanced-rule span{flex:1;min-width:0}
+#planning-workbench .operation-results .advanced-rule button{width:auto;flex:none;min-height:28px;padding:3px 6px;color:#a12c35;background:#fff0f0;border-color:#efc0c4}
+#planning-workbench .operation-material{margin:7px 0 0!important;min-width:0;padding:0;font-size:12px;overflow:auto}
+#planning-workbench .operation-material summary{cursor:pointer;font-weight:650;color:#93551b}
+#planning-workbench .operation-material .advanced-material-table{font-size:11px;table-layout:auto;min-width:0}
+#planning-workbench .operation-material .advanced-material-table th,#planning-workbench .operation-material .advanced-material-table td{white-space:normal;overflow-wrap:anywhere;padding:4px}
+@media(max-width:380px){#planning-workbench .operation-grid{grid-template-columns:minmax(0,1fr)}}
+
+#planning-workbench .operation-card .operation-grid{align-items:stretch}
+#planning-workbench .operation-card .operation-group input:not([type=checkbox]),#planning-workbench .operation-card .operation-group select{min-width:0;max-width:100%;width:100%}
+#planning-workbench .operation-card .operation-grid>button{min-height:34px}
+#planning-workbench .operation-card .operation-group #advanced-hour-list,#planning-workbench .operation-card .operation-group #advanced-down-list{min-width:0}
+#planning-workbench .operation-card .operation-group .operation-check{align-items:center;justify-content:flex-start}
+
+/* 設定ﾒﾆｭｰと折りたたみ見出しの分類色を共通化。赤は危険操作専用。 */
+#planning-workbench .board-settings-panel [data-section=search]{--section-ink:#28556d;--section-bg:#eaf4fa;--section-line:#b5d2e3;--section-accent:#3c7695}
+#planning-workbench .board-settings-panel [data-section=display]{--section-ink:#654493;--section-bg:#f1eafa;--section-line:#d6c4ed;--section-accent:#7955a6}
+#planning-workbench .board-settings-panel [data-section=auxiliary]{--section-ink:#845014;--section-bg:#fff1db;--section-line:#ebc88d;--section-accent:#b77720}
+#planning-workbench .board-settings-panel [data-section=batch]{--section-ink:#235698;--section-bg:#e8f0fd;--section-line:#b6cff2;--section-accent:#386cba}
+#planning-workbench .board-settings-panel [data-section=manage]{--section-ink:#17685e;--section-bg:#e3f4ed;--section-line:#a9d7c7;--section-accent:#218275}
+#planning-workbench .board-settings-panel [data-section=improve]{--section-ink:#465d28;--section-bg:#eef4df;--section-line:#c9dba7;--section-accent:#708b3e}
+#planning-workbench .board-settings-panel .board-settings-jump[data-section]{color:var(--section-ink);background:var(--section-bg);border-color:var(--section-line);font-weight:700}
+#planning-workbench .board-settings-panel .board-settings-jump[data-section]:hover{border-color:var(--section-accent);filter:brightness(.96)}
+#planning-workbench .board-settings-panel .board-settings-jump[data-section]:focus-visible,
+#planning-workbench .board-settings-panel .board-settings-card[data-section]>summary:focus-visible{outline:2px solid var(--section-accent);outline-offset:2px}
+#planning-workbench .board-settings-panel .board-settings-card[data-section]{border-color:var(--section-line);border-left:3px solid var(--section-accent);background:#fff}
+#planning-workbench .board-settings-panel .board-settings-card[data-section]>summary{background:var(--section-bg);color:var(--section-ink);margin:0 -9px;padding:5px 9px;border-radius:5px;box-sizing:border-box}
+#planning-workbench .board-settings-panel .board-settings-card[data-section][open]>summary{border-bottom:1px solid var(--section-line);border-radius:5px 5px 0 0}
+#planning-workbench .board-settings-panel .board-settings-card[data-section]>summary::after{color:var(--section-ink)}
+#planning-workbench .board-settings-panel .board-settings-card[data-section] .board-settings-card-icon{color:#fff;background:var(--section-accent)}
+/* 色の変更前に左欄と計画行を並べて確認する。標準色への復帰は空値で保存する。 */
+.planning-color-dialog{max-width:min(440px,calc(100vw - 28px));width:100%;border:1px solid #a8c4cb;border-radius:10px;padding:18px;background:#fff;color:#263f50;box-shadow:0 16px 42px #15324744}
+.planning-color-dialog::backdrop{background:#102b3e77}
+.planning-color-dialog h3{margin:0 0 12px;font-size:1.05rem}
+/* 定番の配色は左右の色を対にして見せ、選択状態を色以外の枠線でも示す。 */
+.planning-color-preset-title{margin:0 0 6px;font-size:.82rem;font-weight:700;color:#3d596a}
+.planning-color-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:14px}
+.planning-color-preset{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:36px;padding:5px 7px;border:1px solid #b9cbd4;border-radius:6px;background:#fff;color:#263f50;cursor:pointer;font-size:.78rem}
+.planning-color-preset:hover{border-color:#288782;background:#f3f9f8}
+.planning-color-preset.is-selected{border-color:#16837e;box-shadow:0 0 0 2px #16837e4d;font-weight:700}
+.planning-color-preset:focus-visible{outline:2px solid #16837e;outline-offset:2px}
+.planning-color-preset-chips{display:flex;flex:0 0 36px;height:17px;overflow:hidden;border:1px solid #9caeba;border-radius:3px}
+.planning-color-preset-chips>span{flex:1}
+/* 2行を同じ3列に置き、文字幅の差で色見本が左右へずれないようにする。 */
+.planning-color-row{display:grid;grid-template-columns:118px 84px minmax(0,1fr);align-items:center;column-gap:10px;min-height:42px;margin:5px 0;font-size:.9rem}
+.planning-color-row-title{white-space:nowrap}
+.planning-color-row>input[type=color]{width:84px;height:36px;min-height:36px;padding:2px;border:1px solid #a8c4cb;border-radius:5px}
+.planning-color-standard{display:inline-flex;flex-direction:row;align-items:center;justify-self:end;gap:5px;margin:0;white-space:nowrap;font-size:.85rem}
+.planning-color-standard>input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;margin:0;accent-color:#167c75}
+.planning-color-preview{display:flex;gap:10px;margin:14px 0}
+.planning-color-preview>span{display:flex;align-items:center;justify-content:center;min-height:38px;flex:1;border:1px solid #647f91;border-radius:5px;font-size:.8rem}
+/* ﾌﾟﾚﾋﾞｭｰも計画行だけを淡色にし、短い計画ﾊﾞｰは状態色のまま表示する。 */
+.planning-color-preview>.planning-color-track-preview{justify-content:flex-start;padding:0 7px;background-color:color-mix(in srgb,var(--plan-track-color,#fff) 20%,#fff);background-image:linear-gradient(to right,#e9eef4 1px,transparent 1px);background-size:38px 100%}
+.planning-color-track-preview>span{display:inline-flex;align-items:center;justify-content:center;width:70%;min-height:24px;border:1px solid #647f91;border-radius:4px;color:#193c4c}
+.planning-color-actions{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:420px){.planning-color-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.planning-color-row{grid-template-columns:104px 72px minmax(0,1fr);column-gap:6px;font-size:.8rem}.planning-color-row>input[type=color]{width:72px}.planning-color-standard{font-size:.78rem}}
+/* L/Rの実績は左右を文字でも示し、ｾｯﾄ全体は低い側の達成率とする。 */
+/* L/R進捗はﾊﾞｰ内の通常配置にし、名称・操作つまみとの文字重なりを防ぐ。 */
+.advanced-lr-progress{position:relative;z-index:4;flex:0 1 auto;min-width:0;max-width:min(45%,100px);margin-left:auto;margin-right:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:3px;padding:0 3px;background:#ffffffdf;color:#173c54;font-size:9px;line-height:17px;pointer-events:none}
+.advanced-lr-progress.is-side{flex:0 0 auto;max-width:42px;font-weight:700}
+#planning-workbench .gantt-bar.gantt-compact-bar .advanced-lr-progress:not(.is-side),
+#planning-workbench .gantt-bar.gantt-tiny-bar .advanced-lr-progress{display:none}
+.advanced-lr-progress.completion-candidate{outline:1px solid #287d5a}

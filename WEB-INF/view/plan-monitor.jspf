@@ -1,0 +1,39 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- 工程表を主役にするため初期状態は折りたたむ。開いたときだけ詳細ﾃﾞｰﾀを取得する。 --%>
+<details id="planning-monitor" class="board-disclosure planning-monitor planning-fold-row" aria-label="生産状況と実績の詳細">
+  <summary>生産状況・実績の確認（手配No.入力済み計画を照合）</summary>
+  <div class="planning-monitor-inner">
+    <section class="insights-screen" id="planning-insights">
+      <div class="insights-top"><div><h2>生産状況</h2><p id="insights-subtitle">計画の進捗と確認事項</p></div>
+        <div class="insights-actions"><button type="button" id="insights-refresh">更新</button></div></div>
+      <p id="insights-alert" role="alert" aria-live="polite"></p>
+      <div class="insights-kpis" id="insights-kpis" aria-label="生産状況の指標"></div>
+      <div class="insights-grid">
+        <details class="panel planning-monitor-sub"><summary>進捗が遅れている計画</summary><div id="insights-delayed" class="insights-list"></div></details>
+        <details class="panel planning-monitor-sub"><summary>完了候補 <span id="insights-completion-count"></span></summary><div id="insights-completion" class="insights-list"></div></details>
+      </div>
+      <details class="panel insights-timeline planning-monitor-sub"><summary>計画変更の履歴（開いて確認）</summary>
+        <label>絞り込み<input id="insights-history-search" type="search" placeholder="計画名・変更者・計画ID"></label><div id="insights-history" class="insights-events"></div>
+      </details>
+    </section>
+    <section id="actual-dashboard" class="actual-dashboard" data-csrf="<%=h(session.getAttribute("csrf"))%>" data-admin="<%=login.admin()%>">
+      <div class="actual-title-row"><h2>電子日報の実績・達成率</h2><div class="actual-actions">
+        <button type="button" id="actual-refresh">更新</button><% if(login.admin()){ %><button type="button" id="actual-sync" class="primary">電子日報を同期</button><% } %>
+      </div></div>
+      <p id="actual-alert" role="alert" aria-live="polite"></p>
+      <div id="actual-kpis" class="actual-kpis" aria-label="実績ｻﾏﾘｰ"></div>
+      <div class="actual-column">
+        <details class="panel planning-monitor-sub"><summary>手配No.別の達成状況</summary>
+          <p class="actual-rule-note">手配No.がある生産計画だけ実績を比較します。照合条件は手配No.の完全一致です。実績なしは番号の正誤を保証しません。</p><p id="actual-last-sync" class="actual-rule-note" aria-live="polite">最終成功同期：未確認</p>
+          <div class="actual-filter-row"><input type="search" id="actual-search" placeholder="手配No.・計画名・設備で絞り込み" aria-label="計画の検索">
+            <label><input type="checkbox" id="actual-only-open" checked>未完了計画のみ</label></div>
+          <div class="table-scroll"><table class="actual-table"><thead><tr><th>計画</th><th>設備／手配No.</th><th>必要数</th><th>良品実績</th><th>不良</th><th>達成率</th><th>残数</th><th>実績日</th></tr></thead><tbody id="actual-progress-body"></tbody></table></div>
+        </details>
+        <details class="panel planning-monitor-sub"><summary>未照合の電子日報 <strong id="actual-unmatched-count">—</strong></summary>
+          <div class="table-scroll"><table class="actual-table"><thead><tr><th>実績日</th><th>出所／実績番号</th><th>設備（参考）</th><th>手配No.</th><th>良品／不良</th><th>照合操作</th></tr></thead><tbody id="actual-unmatched-body"></tbody></table></div>
+        </details>
+        <details class="panel planning-monitor-sub"><summary>電子日報の同期履歴</summary><div id="actual-runs"></div></details>
+      </div>
+    </section>
+  </div>
+</details>

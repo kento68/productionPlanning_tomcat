@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd" version="4.0">
+  <display-name>生産計画ｶﾞﾝﾄﾁｬｰﾄ</display-name>
+  <!-- 業務ServletのURLは@WebServletと重複させない。 -->
+  <!-- Windowsの既定文字ｺｰﾄﾞによるJS/CSSの文字化けを防ぐ。共有Tomcatの他ｱﾌﾟﾘへは影響させない。 -->
+  <servlet>
+    <servlet-name>default</servlet-name>
+    <servlet-class>org.apache.catalina.servlets.DefaultServlet</servlet-class>
+    <init-param><param-name>fileEncoding</param-name><param-value>UTF-8</param-value></init-param>
+    <init-param><param-name>readonly</param-name><param-value>true</param-value></init-param>
+    <load-on-startup>1</load-on-startup>
+  </servlet>
+  <servlet-mapping><servlet-name>default</servlet-name><url-pattern>/</url-pattern></servlet-mapping>
+  <!-- 入口をServletで処理する。従来のindex.jsp URLにも対応する。 -->
+  <!-- 印刷のPOSTはDefaultServletでは405になるため、Tomcat9で明示的に割り当てる。 -->
+  <servlet><servlet-name>planningPrint</servlet-name><servlet-class>servlet.PlanningPrintServlet</servlet-class></servlet>
+  <servlet-mapping><servlet-name>planningPrint</servlet-name><url-pattern>/PlanningPrint</url-pattern></servlet-mapping>
+  <servlet><servlet-name>planningEntry</servlet-name><servlet-class>servlet.EntryServlet</servlet-class></servlet>
+  <servlet-mapping><servlet-name>planningEntry</servlet-name><url-pattern></url-pattern><url-pattern>/index.jsp</url-pattern></servlet-mapping>
+  <filter><filter-name>security</filter-name><filter-class>filter.SecurityFilter</filter-class></filter>
+  <filter-mapping><filter-name>security</filter-name><url-pattern>/*</url-pattern><dispatcher>REQUEST</dispatcher></filter-mapping>
+  <session-config><session-timeout>30</session-timeout><cookie-config><http-only>true</http-only></cookie-config><tracking-mode>COOKIE</tracking-mode></session-config>
+  <welcome-file-list><welcome-file>Login</welcome-file></welcome-file-list>
+  <resource-ref><res-ref-name>jdbc/jsp</res-ref-name><res-type>javax.sql.DataSource</res-type><res-auth>Container</res-auth></resource-ref>
+  <!-- 日報の読み取り専用接続。Context側に同じﾘｿｰｽ名を設定する。 -->
+  <resource-ref><res-ref-name>jdbc/dailyReportResin</res-ref-name><res-type>javax.sql.DataSource</res-type><res-auth>Container</res-auth></resource-ref>
+  <resource-ref><res-ref-name>jdbc/dailyReportRubber</res-ref-name><res-type>javax.sql.DataSource</res-type><res-auth>Container</res-auth></resource-ref>
+  <error-page><error-code>500</error-code><location>/WEB-INF/view/error.jsp</location></error-page>
+</web-app>

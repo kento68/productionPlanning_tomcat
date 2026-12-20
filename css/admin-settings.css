@@ -1,0 +1,63 @@
+/* 管理設定：区分の見出しを揃え、必要な項目だけ展開する。 */
+.admin-setting-panel{padding:0;overflow:hidden}
+.admin-setting-panel>summary{padding:14px 18px;font-weight:700;color:#234962;background:#edf4f7;list-style-position:inside}
+.admin-setting-panel[open]>summary{border-bottom:1px solid #d1e0e6}
+.admin-setting-panel>p,.admin-setting-panel>form,.admin-setting-panel>.table-scroll,.admin-setting-panel>.admin-setting-links{margin:14px 18px}
+.admin-notice-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.admin-notice-option{display:flex;flex-direction:row;align-items:flex-start;gap:10px;min-width:0;min-height:68px;padding:10px 12px;border:1px solid #d5e1e6;border-radius:6px;background:#fff;cursor:pointer}
+.admin-notice-all{grid-column:1/-1;background:#eaf5f2}
+.admin-notice-option input{min-height:0;width:18px;height:18px;margin:2px 0 0;flex:none}
+.admin-notice-option span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.admin-notice-option small{color:#587080;line-height:1.4}
+/* 通知画面と同じ3段階の色で、対象の重要度を設定中にも判別できるようにする。 */
+.admin-notice-level{margin:14px 0;padding:10px 12px;border:1px solid;border-left-width:4px;border-radius:6px}
+.admin-notice-level h2{font-size:1rem;margin:0 0 9px}
+.admin-notice-critical{background:#fff0ee;border-color:#c73f37;color:#8c302d}
+.admin-notice-warning{background:#fff5e4;border-color:#d48917;color:#82540b}
+.admin-notice-info{background:#edf5ff;border-color:#3d7fc3;color:#244e7e}
+.admin-notice-level .admin-notice-option{color:#234962;background:#fff}
+.admin-setting-links{display:flex;gap:12px;flex-wrap:wrap}
+.admin-setting-links a{display:inline-block;padding:7px 12px;border:1px solid #c8dbe1;border-radius:5px;background:white;text-decoration:none}
+.admin-machine-order{margin:14px 18px;padding:12px;border:1px solid #c8dbe1;border-radius:6px;background:#f7fafc}
+/* 工場ｶﾚﾝﾀﾞｰは4区分を同じ枠に収め、曜日・時間・優先順位を見比べやすくする。 */
+#factory-calendar-form .calendar-setting-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+#factory-calendar-form .calendar-setting-card{min-width:0;padding:14px 16px;border:1px solid #d4e2e9;border-radius:8px;background:#f9fbfc}
+#factory-calendar-form .calendar-setting-card h2{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #dce8ee;color:#204761;font-size:1rem;line-height:1.4}
+#factory-calendar-form .calendar-setting-hint{margin:10px 0 0;color:#526b7c;font-size:.82rem;line-height:1.55}
+/* 共通labelの縦並びを解除し、有効化のﾁｪｯｸと文言を同じ行にそろえる。 */
+#factory-calendar-form .calendar-enabled{display:inline-flex;flex-direction:row;align-items:center;gap:7px;font-weight:650;white-space:nowrap}
+#factory-calendar-form .calendar-enabled input{width:16px;height:16px;min-height:16px;flex:none;margin:0}
+.calendar-weekday-choice{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+.calendar-weekday-choice label{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:36px;padding:5px 4px;border:1px solid #d1e0e8;border-radius:5px;background:#fff;white-space:nowrap;cursor:pointer}
+.calendar-weekday-choice input{margin:0;min-height:0}
+.calendar-weekly-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin:11px 0 0}
+/* 曜日名を横書きのまま読める幅にし、入力欄を同じ高さで整列させる。 */
+.calendar-weekly-rules label{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:5px 8px;border:1px solid #d7e4eb;border-radius:6px;background:#fff}
+.calendar-weekly-rules label span{white-space:nowrap;color:#31556a;font-weight:650}
+.calendar-weekly-rules input{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:36px;margin:0;padding:5px 8px}
+.calendar-shift-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:10px 0}
+.calendar-shift-inputs label{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:7px;min-width:0}
+.calendar-shift-inputs input{width:100%;min-width:0}
+.calendar-priority-list{padding:0;list-style:none;margin:10px 0 0}
+.calendar-priority-list li{display:grid;grid-template-columns:40px 1fr 40px 40px;align-items:center;gap:6px;padding:5px 8px;border:1px solid #c8dbe1;border-radius:4px;margin:4px 0;background:#f7fafc}
+.calendar-priority-handle{cursor:grab;text-align:center;font-size:20px;color:#4e7183}
+#calendar-week-total{font-weight:700;color:#135f65}
+#factory-calendar-form #calendar-week-total{margin:10px 0 0}
+#calendar-week-total.is-error{color:#b32323}
+.admin-machine-order h2{font-size:1rem;margin:0 0 6px}
+.admin-machine-order p{margin:5px 0 10px}
+.admin-machine-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid #d3e1e7;background:#fff}
+.admin-machine-row+ .admin-machine-row{border-top:0}
+.admin-machine-row strong{margin-right:auto}
+.admin-machine-rank{flex:0 0 32px;text-align:right;color:#42647a;font-variant-numeric:tabular-nums;font-weight:700}
+.admin-machine-row button{min-width:32px}
+.admin-machine-drag-handle{flex:0 0 30px;width:30px;min-width:30px;height:30px;padding:0;cursor:grab;touch-action:none}
+.admin-machine-drag-handle:active{cursor:grabbing}
+.admin-machine-row.is-moving{background:#d9efeb;border-color:#63aaa0}
+.admin-machine-row.is-move-target{cursor:pointer}
+.admin-machine-row.is-move-target:hover{background:#edf8f5}
+/* 3区分で列幅を共通にし、画面が狭い場合だけ同じ段階で列数を減らす。 */
+@media(max-width:1200px){.admin-notice-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.admin-notice-options{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){#factory-calendar-form .calendar-setting-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.calendar-weekday-choice{grid-template-columns:repeat(4,minmax(0,1fr))}.calendar-weekly-rules,.calendar-shift-inputs{grid-template-columns:minmax(0,1fr)}#factory-calendar-form .calendar-setting-card{padding:12px}}

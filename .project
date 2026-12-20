@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+  <name>productionPlanning_tomcat</name>
+  <comment>Tomcat9 / Java17 の展開版。WEB-INF/src は productionPlanning から生成する。</comment>
+  <projects></projects>
+  <buildSpec><buildCommand><name>org.eclipse.jdt.core.javabuilder</name><arguments></arguments></buildCommand></buildSpec>
+  <natures><nature>org.eclipse.jdt.core.javanature</nature><nature>net.sf.eclipse.tomcat.tomcatnature</nature></natures>
+</projectDescription>

@@ -1,0 +1,53 @@
+/* 掲示端末専用。計画行を固定高さで並べ、時刻と設備の対応を読みやすくする。 */
+*{box-sizing:border-box}body{margin:0;background:#eef3f7;color:#183348;font:16px "Yu Gothic",sans-serif}header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:#1d3444;color:#fff}header div{display:flex;gap:20px;align-items:center}h1{font-size:24px;margin:0}#board-updated{font-size:13px}main{padding:16px 24px}.board-scroll{overflow:auto;background:#fff;border:1px solid #cad9e2}.board-row{display:flex;min-height:70px;border-bottom:1px solid #d9e4ea}.board-machine{position:sticky;left:0;z-index:1;width:150px;min-width:150px;background:#e6f0f3;padding:18px;font-weight:bold;border-right:1px solid #c1d2da}.board-track{position:relative;min-width:1440px;flex:1;background:repeating-linear-gradient(90deg,#fff 0,#fff 59px,#e2e9ee 60px)}.board-bar{position:absolute;top:10px;height:46px;padding:8px 10px;border:1px solid #4c9eaa;border-radius:5px;background:#82c9c4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:bold}.board-hours{display:flex;margin-left:150px;min-width:1440px}.board-hours span{width:60px;min-width:60px;text-align:center;padding:10px 0;background:#dae8ef;border-right:1px solid #bed0da;font-size:13px}#board-message{padding:5px 0 12px;color:#a03620}#board-message:empty{display:none}
+/* 閲覧専用の表示切替。計画登録・編集の操作は置かない。 */
+.board-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.board-controls button{border:1px solid #b4cbd7;border-radius:5px;background:#fff;color:#183348;padding:6px 12px;cursor:pointer}.board-controls label{margin-left:12px}.board-controls #board-fullscreen{margin-left:auto}#board-count{font-size:13px;color:#48677a}.board-row{min-height:88px}.board-bar{height:auto;min-height:58px;max-height:78px;display:flex;flex-direction:column;gap:1px;z-index:2}.board-plan-name,.board-plan-info,.board-assignment{overflow:hidden;text-overflow:ellipsis}.board-plan-info,.board-assignment{font-size:11px;font-weight:normal}.board-bar.is-soon{background:#ffe4a8;border-color:#cc9b29}.board-bar.is-late{background:#ffd4ce;border-color:#bd5b4a}.board-now{position:absolute;top:0;bottom:0;width:2px;background:#2478d4;z-index:3;pointer-events:none}.board-now:before{content:'現在';position:absolute;top:0;left:3px;color:#2478d4;font-size:10px;background:#fff}@media(max-width:700px){header{display:block}header div{margin:4px 0}main{padding:8px}.board-machine{width:100px;min-width:100px}.board-hours{margin-left:100px}}
+/* 設備と計画別の必要個数・納期を同じ段で固定表示する。現在線の文字は置かない。 */
+.board-hours{margin-left:0;min-width:1780px}.board-hours-machine,.board-hours-details{position:sticky;z-index:4;padding:10px;background:#dae8ef;border-right:1px solid #bed0da;font-size:13px;font-weight:bold}.board-hours-machine{left:0;width:150px;min-width:150px}.board-hours-details{left:150px;width:190px;min-width:190px}.board-details{position:sticky;left:150px;z-index:1;width:190px;min-width:190px;background:#f7fafb;border-right:1px solid #c1d2da}.board-detail{height:82px;padding:13px 10px;border-bottom:1px solid #d9e4ea;display:flex;flex-direction:column;gap:4px;white-space:nowrap}.board-detail span{overflow:hidden;text-overflow:ellipsis}.board-detail-due{font-size:13px;color:#456577}.board-now:before{content:none}@media(max-width:700px){.board-hours-machine{width:100px;min-width:100px}.board-hours-details{left:100px;width:170px;min-width:170px}.board-details{left:100px;width:170px;min-width:170px}.board-hours{min-width:1710px}}
+/* 24時間を画面幅へ縮める。狭い端末では一部の時刻文字だけ間引き、計画位置は保つ。 */
+.board-scroll{overflow-x:hidden;overflow-y:auto}.board-hours{width:100%;min-width:0}.board-hours span{width:auto;min-width:0;flex:1;padding:10px 0;overflow:hidden;font-size:11px}.board-row{width:100%}.board-track{min-width:0;flex:1;background-size:calc(100% / 24) 100%;background-image:linear-gradient(90deg,#e2e9ee 1px,transparent 1px)}.board-hours-machine,.board-hours-details,.board-machine,.board-details{position:static;flex:none}.board-bar{min-width:2px}@media(max-width:900px){.board-hours-machine,.board-machine{width:90px;min-width:90px}.board-hours-details,.board-details{width:150px;min-width:150px}.board-detail{padding:12px 5px;font-size:12px}.board-detail-due{font-size:11px}}@media(max-width:700px){.board-hours{min-width:0}.board-hours-machine,.board-machine{width:80px;min-width:80px}.board-hours-details,.board-details{left:auto;width:125px;min-width:125px}.board-hours span{font-size:9px}}
+/* 見出しと計画1段の高さを統一し、設備名と数量・納期を縦中央に揃える。 */
+.board-hours-machine,.board-hours-details{display:flex;align-items:center;min-height:36px;padding:8px 12px}.board-machine{display:flex;align-items:center;padding:12px;font-size:16px}.board-detail{height:88px;justify-content:center;gap:3px;padding:8px 12px;font-size:14px;line-height:1.35}.board-detail-due{font-size:13px}.board-row{min-height:88px}.board-bar{min-height:58px;max-height:72px}@media(max-width:900px){.board-hours-machine,.board-hours-details,.board-machine,.board-detail{padding-left:7px;padding-right:7px}.board-machine{font-size:14px}.board-detail{font-size:12px}.board-detail-due{font-size:11px}}
+/* 掲示画面で約7行を見渡せる密度。複数計画は68px単位で同じ設備内に並べる。 */
+.board-row{min-height:68px}.board-machine{padding:8px 12px}.board-detail{height:68px;gap:2px;padding:5px 12px;font-size:13px;line-height:1.25}.board-detail-due{font-size:12px}.board-bar{min-height:54px;max-height:58px;padding:4px 7px;gap:0}.board-plan-name{font-size:13px}.board-plan-info,.board-assignment{font-size:10px;line-height:1.15}@media(max-width:900px){.board-detail{padding:5px 7px;font-size:11px}.board-detail-due{font-size:10px}.board-plan-name{font-size:11px}}
+/* 必要個数と納期を独立列にする。見出し・値・計画バーの段を同じ高さで揃える。 */
+.board-hours-quantity,.board-hours-due{display:flex;align-items:center;flex:none;min-height:36px;padding:8px 10px;background:#dae8ef;border-right:1px solid #bed0da;font-size:13px;font-weight:bold}.board-hours-quantity,.board-quantities{width:110px;min-width:110px}.board-hours-due,.board-due-dates{width:130px;min-width:130px}.board-quantities,.board-due-dates{flex:none;background:#f7fafb;border-right:1px solid #c1d2da}.board-detail{display:flex;align-items:center;height:68px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #d9e4ea}.board-detail-quantity{font-size:14px;font-weight:600}.board-detail-due{font-size:12px;color:#456577}@media(max-width:900px){.board-hours-quantity,.board-quantities{width:80px;min-width:80px}.board-hours-due,.board-due-dates{width:100px;min-width:100px}.board-hours-quantity,.board-hours-due,.board-detail{padding-left:5px;padding-right:5px}.board-detail-quantity{font-size:12px}.board-detail-due{font-size:10px}}
+/* 左の3列は見出しと日付が収まる幅まで縮め、時間軸を広く取る。 */
+.board-hours-machine,.board-machine{width:72px;min-width:72px}.board-hours-quantity,.board-quantities{width:70px;min-width:70px}.board-hours-due,.board-due-dates{width:88px;min-width:88px}.board-hours-machine,.board-hours-quantity,.board-hours-due{padding-left:5px;padding-right:3px;font-size:11px}.board-machine{padding:5px;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.board-detail{padding-left:4px;padding-right:2px}.board-detail-quantity{font-size:12px}.board-detail-due{font-size:10px}@media(max-width:900px){.board-hours-machine,.board-machine{width:64px;min-width:64px}.board-hours-quantity,.board-quantities{width:64px;min-width:64px}.board-hours-due,.board-due-dates{width:84px;min-width:84px}.board-hours-machine,.board-hours-quantity,.board-hours-due{font-size:10px}}
+/* 最小表示幅。長い設備名・数量は省略し、全文は計画情報側で確認できる。 */
+.board-hours-machine,.board-machine{width:58px;min-width:58px}.board-hours-quantity,.board-quantities{width:64px;min-width:64px}.board-hours-due,.board-due-dates{width:76px;min-width:76px}.board-hours-machine,.board-hours-quantity,.board-hours-due{padding-left:3px;padding-right:2px;font-size:10px}.board-machine{padding:3px;font-size:12px}.board-detail{padding-left:3px;padding-right:1px}.board-detail-quantity{font-size:11px}.board-detail-due{font-size:10px}@media(max-width:900px){.board-hours-machine,.board-machine{width:52px;min-width:52px}.board-hours-quantity,.board-quantities{width:58px;min-width:58px}.board-hours-due,.board-due-dates{width:74px;min-width:74px}.board-hours-machine,.board-hours-quantity,.board-hours-due{font-size:9px}}
+
+/* 通常幅では24時間を毎時表示し、狭い画面だけ時刻文字を間引く。 */
+.board-hours span{font-size:clamp(8px,.72vw,11px)}@media(max-width:700px){.board-hours span:nth-of-type(even){color:transparent}}@media(max-width:450px){.board-hours span:not(:nth-of-type(4n+1)){color:transparent}}
+
+/* 掲示画面はページ内に固定し、設備数に応じて計画段を伸縮する。 */
+html,body{height:100%;overflow:hidden}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+header{flex:none;padding:8px 16px}
+h1{font-size:20px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 14px}
+.board-controls{flex:none;margin-bottom:5px;gap:5px}
+.board-controls button{padding:4px 9px}
+#board-message{flex:none}
+.board-scroll{flex:1;min-height:0;overflow:hidden}
+.board-hours-machine,.board-hours-quantity,.board-hours-due{min-height:28px;padding-top:5px;padding-bottom:5px}
+.board-hours span{padding:5px 0}
+.board-row{min-height:0;flex:none;border-bottom:0;box-shadow:inset 0 -1px #d9e4ea}
+.board-detail{height:var(--board-lane-height);padding-top:3px;padding-bottom:3px}
+.board-machine{padding-top:3px;padding-bottom:3px}
+.board-bar{min-height:0;max-height:none;justify-content:center;padding:3px 6px;line-height:1.1}
+.board-plan-name{font-size:12px}
+.board-plan-info,.board-assignment{font-size:9px;line-height:1.1}
+/* 高密度時は計画名を優先する。省略した情報は計画ﾊﾞｰのtitleで確認できる。 */
+.board-compact .board-assignment,.board-tight .board-plan-info{display:none}
+.board-tight .board-bar{padding:1px 3px}
+.board-tight .board-plan-name{font-size:clamp(7px,calc(var(--board-lane-height) * .45),11px)}
+/* 以前の固定高さより計算した段高を優先し、設備数が増えても縦ｽｸﾛｰﾙを作らない。 */
+.board-scroll,#board-grid{min-height:0;overflow:hidden}
+.board-row{min-height:0!important;overflow:hidden}
+.board-row>.board-machine,.board-row>.board-quantities,.board-row>.board-due-dates,.board-row>.board-track{min-height:0;max-height:100%;overflow:hidden}
+.board-detail{min-height:0;max-height:var(--board-lane-height);height:var(--board-lane-height)!important;line-height:1;overflow:hidden}
+/* 設備境界は計画段を縮めても消えない細い区切りとして表示する。 */
+.board-row+.board-row{box-shadow:inset 0 3px #8eacbb}
+.board-compact .board-machine,.board-compact .board-detail{font-size:10px;padding-top:1px;padding-bottom:1px}
+.board-tight .board-machine,.board-tight .board-detail{font-size:8px}

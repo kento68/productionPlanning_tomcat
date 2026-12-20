@@ -1,0 +1,68 @@
+@charset "UTF-8";
+/* 工程表下部：休日影響／凡例・負荷／実績／計画一覧の4種類を同じ開閉行に統一。 */
+body.app-page #planning-workbench .gantt-holiday-impact-slot {
+  order:2;display:flex;flex-direction:column;gap:6px;
+  width:100%;margin:0 0 6px!important;padding:0!important;min-width:0;
+}
+body.app-page #planning-workbench .timeline-panel{margin-bottom:6px!important}
+body.app-page #planning-workbench details.planning-fold-row {
+  box-sizing:border-box;width:100%;min-width:0;min-height:0;
+  padding:0!important;margin:0!important;
+  border:1px solid #d8e3ec!important;border-radius:8px!important;
+  background:#fff!important;box-shadow:0 1px 3px rgba(30,56,76,.035);
+  color:#456174;overflow:visible;
+}
+body.app-page #planning-workbench details.planning-fold-row > summary {
+  box-sizing:border-box;display:flex;align-items:center;
+  gap:8px;min-height:37px;margin:0!important;padding:8px 12px!important;
+  border:0;border-radius:7px;background:transparent;
+  font-size:var(--ui-label)!important;line-height:1.45;font-weight:650!important;
+  color:#416073!important;cursor:pointer;list-style:none;
+}
+body.app-page #planning-workbench details.planning-fold-row > summary::-webkit-details-marker{display:none}
+body.app-page #planning-workbench details.planning-fold-row > summary::before {
+  content:'';display:block;flex:0 0 0;width:0;height:0;
+  border-top:4px solid transparent;border-bottom:4px solid transparent;
+  border-left:5px solid #52798d;transition:transform .13s ease;
+}
+body.app-page #planning-workbench details.planning-fold-row[open]>summary::before{transform:rotate(90deg)}
+body.app-page #planning-workbench details.planning-fold-row[open]>summary {
+  background:#f8fbfd;border-bottom:1px solid #e6edf2;border-radius:7px 7px 0 0;
+}
+body.app-page #planning-workbench details.planning-fold-row > summary:hover{background:#f0f7fa}
+body.app-page #planning-workbench details.planning-fold-row > summary:focus-visible {
+  outline:2px solid #18818a;outline-offset:2px;
+}
+body.app-page #planning-workbench details.planning-fold-row > summary .planning-fold-count{
+  margin-left:auto;flex:none;padding-left:12px;font-size:var(--ui-note);font-weight:500;color:#718695;
+  font-variant-numeric:tabular-nums;
+}
+/* 展開内容の余白は揃えるが内部ﾃｰﾌﾞﾙや詳細はそのまま動かす。 */
+body.app-page #planning-workbench details.planning-fold-row > :not(summary){margin-left:12px;margin-right:12px}
+body.app-page #planning-workbench #planning-monitor .planning-monitor-inner{
+  padding:10px 0 12px;gap:12px;
+}
+body.app-page #planning-workbench #plan-list > .table-scroll{margin-top:10px;margin-bottom:12px}
+body.app-page #planning-workbench .gantt-secondary .timeline-legend{padding:10px 0}
+body.app-page #planning-workbench .gantt-secondary .gantt-capacity{padding:8px 0}
+body.app-page #planning-workbench #gantt-holiday-impact-panel .holiday-impact-list{padding:7px 0 11px}
+/* 休日影響→凡例→生産状況→計画一覧は同じ縦間隔で配置。 */
+body.app-page #planning-workbench #planning-monitor{order:3;margin:0 0 6px!important}
+body.app-page #planning-workbench #plan-list{order:3;margin:0 0 6px!important}
+@media(max-width:700px){
+  body.app-page #planning-workbench details.planning-fold-row > summary{font-size:var(--ui-label)!important;padding:8px 9px!important;gap:6px}
+  body.app-page #planning-workbench details.planning-fold-row > summary .planning-fold-count{font-size:var(--ui-note);padding-left:5px}
+}
+@media print{
+  body.app-page #planning-workbench details.planning-fold-row[open]>summary{display:none}
+  body.app-page #planning-workbench details.planning-fold-row{border:0!important;box-shadow:none}
+}
+
+/* 2026-11-23: 4項目はｶﾞﾝﾄ枠の外、同じ階層・幅で表示する。 */
+body.app-page #planning-workbench > .gantt-holiday-impact-slot{
+  display:flex;flex-direction:column;gap:6px;margin:0 0 6px!important;
+  padding:0!important;width:100%;min-width:0;
+}
+body.app-page #planning-workbench > #planning-monitor,
+body.app-page #planning-workbench > #plan-list{width:100%;margin:0 0 6px!important}
+body.app-page #planning-workbench .gantt-holiday-impact-slot > details.planning-fold-row{margin:0!important}

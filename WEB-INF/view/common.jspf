@@ -1,0 +1,46 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="java.util.*,model.*,util.Inputs" %>
+<%! private String h(Object v){return Inputs.html(v);} %>
+<% String ctx=request.getContextPath(); User login=(User)session.getAttribute("loginUser");
+boolean loginPage=Boolean.TRUE.equals(request.getAttribute("loginPage"));
+String navigationRoute=Objects.toString(request.getAttribute("javax.servlet.forward.servlet_path"),request.getServletPath());
+String factoryCode=util.FactoryConfig.code(), factoryLabel=util.FactoryConfig.label();
+String helpRoute=Objects.toString(request.getAttribute("javax.servlet.forward.servlet_path"),request.getServletPath()); %>
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生産計画ｶﾞﾝﾄﾁｬｰﾄ | <%=h(factoryLabel)%></title><link rel="stylesheet" href="<%=ctx%>/css/app-common.css?v=20261124-unify27"><script defer src="<%=ctx%>/js/gantt-window.js?v=20261124-num25"></script><script defer src="<%=ctx%>/js/planning-labels.js?v=20261129-lr03"></script><script defer src="<%=ctx%>/js/app.js?v=20261203-order03"></script><link rel="stylesheet" href="<%=ctx%>/css/help.css?v=20261124-ops29"><script defer src="<%=ctx%>/js/help.js?v=20261124-num25"></script>
+<link rel="stylesheet" href="<%=ctx%>/css/app-layout.css?v=20261124-num25">
+<link rel="stylesheet" href="<%=ctx%>/css/ui-typography.css?v=20261124-num25">
+<%-- 全画面共通のｺﾝﾊﾟｸﾄ表示：ﾍﾟｰｼﾞ固有の業務処理・IDを変えず、文字と余白を揃える。 --%>
+<link rel="stylesheet" href="<%=ctx%>/css/ui-compact.css?v=20261129-group01">
+<script defer src="<%=ctx%>/js/ui-assist.js?v=20261124-num25"></script>
+<script defer src="<%=ctx%>/js/app-icons.js?v=20261129-menu01"></script>
+<script defer src="<%=ctx%>/js/planning-print.js?v=20261202-fix01"></script><link rel="stylesheet" href="<%=ctx%>/css/planning-print-dialog.css?v=20261127">
+<% if("/Admin".equals(helpRoute)){ %><link rel="stylesheet" href="<%=ctx%>/css/admin-settings.css?v=20261211-weekday02"><% } %>
+<% if(loginPage){ %><link rel="stylesheet" href="<%=ctx%>/css/login.css?v=20261124-unify27"><script defer src="<%=ctx%>/js/login.js?v=20261124-num25"></script><% } %></head>
+<body data-release="pp-20261201-entry-38" data-context="<%=ctx%>" data-factory="<%=factoryCode%>" class="<%=loginPage?"login-page":("/Help".equals(helpRoute)?"app-page help-page":"app-page")%>"><header><div class="app-brand"><strong>生産計画ｶﾞﾝﾄﾁｬｰﾄ</strong> <span class="factory-badge"><%=h(factoryLabel)%></span></div>
+<%-- 補助操作は右上、画面切替は下段へ分離して大きな白いﾎﾞﾀﾝが混在しないようにする。 --%>
+<% if(login!=null&&!loginPage){ %><div class="session-tools"><button type="button" data-print>印刷</button><button type="button" id="ui-text-scale" class="ui-text-toggle" aria-pressed="false" title="文字ｻｲｽﾞを切り替える">文字：大きく</button><span class="session-user"><%=h(login.name())%>（<%=h(login.authority())%>）</span><form method="post" action="<%=ctx%>/Logout"><input type="hidden" name="csrf" value="<%=h(session.getAttribute("csrf"))%>"><button class="session-logout">ﾛｸﾞｱｳﾄ</button></form></div><% } %><nav aria-label="ﾒｲﾝﾒﾆｭｰ">
+<% if(login!=null&&!loginPage){ %><%-- 生産状況・生産実績は工程表に統合。ﾒﾆｭｰから重複導線を除く。 --%><a href="<%=ctx%>/Plans" <%=navigationRoute.equals("/Plans")?"aria-current=\"page\"":""%>>工程表</a><a href="<%=ctx%>/DailyBoard" <%=navigationRoute.equals("/DailyBoard")?"aria-current=\"page\"":""%>>作業表</a><a href="<%=ctx%>/Holidays" <%=navigationRoute.equals("/Holidays")?"aria-current=\"page\"":""%>>休日</a><a href="<%=ctx%>/Items" <%=navigationRoute.equals("/Items")?"aria-current=\"page\"":""%>>品目</a>
+<% if(login.admin()){ %><a href="<%=ctx%>/Machines" <%=navigationRoute.equals("/Machines")?"aria-current=\"page\"":""%>>設備</a><a href="<%=ctx%>/Imports" <%=navigationRoute.equals("/Imports")?"aria-current=\"page\"":""%>>取込</a><a href="<%=ctx%>/Admin" <%=navigationRoute.equals("/Admin")?"aria-current=\"page\"":""%>>管理</a><% } %>
+<%-- 操作ｶﾞｲﾄﾞを全画面共通ﾅﾋﾞ右端に配置。ﾀﾞｲｱﾛｸﾞはmain内に残す。 --%>
+<% String helpTopic="basics";
+if("/DailyBoard".equals(helpRoute))helpTopic="daily-board";
+else if("/Plans".equals(helpRoute))helpTopic=request.getParameter("edit")!=null||request.getParameter("new")!=null||request.getParameter("copy")!=null?"calculation":"plans";
+else if("/Imports".equals(helpRoute))helpTopic="imports";
+else if("/Actuals".equals(helpRoute)||"/Insights".equals(helpRoute))helpTopic="actuals";
+else if("/Admin".equals(helpRoute))helpTopic="permissions";
+else if(!"/Weekly".equals(helpRoute))helpTopic="masters";
+if(!"/Help".equals(helpRoute)){ %>
+<button type="button" class="nav-context-help" data-help-open="<%=helpTopic%>" title="現在の画面の操作説明を表示">この画面の使い方</button>
+<% } %>
+<% } %></nav></header><main>
+<% if(!loginPage&&request.getAttribute("error")!=null){ %><p class="error" role="alert"><%=h(request.getAttribute("error"))%></p><% } %>
+<% if(session.getAttribute("flash")!=null){ %><p class="notice"><%=h(session.getAttribute("flash"))%></p><% session.removeAttribute("flash"); } %>
+
+<%-- ﾅﾋﾞｹﾞｰｼｮﾝ右端から開く共通ﾍﾙﾌﾟ。画面ごとにﾀﾞｲｱﾛｸﾞの位置を変えない。 --%>
+<% if(login!=null&&!loginPage&&!"/Help".equals(helpRoute)){ %>
+<dialog id="help-dialog" aria-labelledby="help-title">
+<div class="help-heading"><h2 id="help-title">使い方・基本操作</h2><button type="button" data-help-close>閉じる</button></div>
+<%@ include file="help-topics.jspf" %>
+<p><a href="<%=ctx%>/Help" target="_blank" rel="noopener">ｶﾞｲﾄﾞを別ﾀﾌﾞで開く（入力画面はそのまま）</a></p>
+</dialog>
+<% } %>

@@ -1,0 +1,546 @@
+/* 当日作業表: 現場の掲示画面・ﾀﾌﾞﾚｯﾄを想定し、時間軸以外は折返し表示にする。 */
+body.app-page:has(#daily-board)>main{width:100%;max-width:none;margin:0;padding:12px clamp(10px,1.4vw,24px) 24px}
+.daily-board{--machine-width:206px;--hour-width:58px;--axis-width:1392px;--ink:#213448;--muted:#637487;color:var(--ink);max-width:none}
+.daily-board h1,.daily-board h2,.daily-board h3{margin:0;line-height:1.25}
+.daily-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:12px;background:linear-gradient(120deg,#203448,#294c5b);color:#fff}
+.daily-hero h1{font-size:1.65rem;color:inherit}.daily-eyebrow{font-size:.73rem;letter-spacing:.12em;font-weight:700;color:#9bd5d3;margin:0 0 5px}.daily-eyebrow span{letter-spacing:0;font-size:.74rem;color:#cde2e8;margin-left:10px}
+.daily-hero p:last-child{margin:6px 0 0;font-size:.82rem;color:#e5eef1}.daily-hero-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.daily-hero-actions a,.daily-hero-actions button{background:#f0f7f8;color:#243d46;border-color:#cad7dd}
+.daily-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;flex-wrap:wrap}.daily-daynav,.daily-toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.daily-date-heading{font-size:.9rem;color:#28546b;margin-right:9px;white-space:nowrap}.daily-daynav label{display:flex;gap:8px;align-items:center;font-weight:650;font-size:.85rem}.daily-daynav input{min-width:155px}
+.daily-board button,.daily-board input,.daily-board select{font-size:.85rem}.daily-today{background:#d7f0ee;border-color:#abd8d4;color:#135a59}.daily-live-note{font-size:.75rem;color:var(--muted)}
+.daily-metrics{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 10px}.daily-metric{background:#fff;border:1px solid #dae4e8;border-radius:9px;padding:9px 15px;min-width:125px;display:flex;align-items:baseline;gap:8px}.daily-metric strong{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;color:#176a72}.daily-metric span{font-size:.76rem;color:#566579}
+.daily-message{border:1px solid #c5dde0;background:#ebf7f8;color:#28565b;padding:8px 12px;border-radius:7px;margin:0 0 11px;font-size:.82rem}.daily-message.is-error{background:#fff0ee;border-color:#e6b7b0;color:#a1392c}
+.daily-content{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:13px;align-items:start}
+.daily-board-panel{background:#fff;border:1px solid #d9e2e8;border-radius:12px;overflow:hidden;min-width:0}
+.daily-table-caption{padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}.daily-table-caption h2{font-size:1.06rem}.daily-table-caption p{margin:3px 0 0;color:var(--muted);font-size:.73rem}
+.daily-holiday{padding:5px 10px;color:#9a5218;background:#fff2e2;border:1px solid #e9c8a6;border-radius:6px;font-size:.77rem}
+.daily-matrix-scroll{max-width:100%;overflow-x:auto;overflow-y:auto;max-height:70vh;scrollbar-color:#a9bcca #eef4f7}
+#daily-matrix{width:max-content;min-width:100%;border-top:1px solid #d5e1e7;font-size:.82rem}
+.daily-matrix-head,.daily-matrix-row{display:grid;grid-template-columns:var(--machine-width) var(--axis-width);position:relative}
+.daily-head-machine,.daily-machine{position:sticky;left:0;z-index:3;padding:10px 12px;background:#e7f0f4;border-right:1px solid #cbdbe4;box-shadow:1px 0 3px #00000010;min-width:0}
+.daily-head-machine{z-index:6;display:flex;align-items:center;gap:5px;font-size:.82rem}
+.daily-hour-head,.daily-hour-cells{display:grid;grid-template-columns:repeat(24,var(--hour-width))}
+.daily-hour-head{height:38px;background:#eaf2f6}.daily-hour-label{border-right:1px solid #c9d8e2;border-bottom:1px solid #cad9e3;padding:9px 4px 6px;font-size:.75rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.daily-matrix-head{position:sticky;top:0;z-index:7}.daily-matrix-row{border-bottom:1px solid #d7e3e8;min-height:78px}.daily-machine{display:flex;flex-direction:column;gap:4px;justify-content:center;background:#f9fbfc}.daily-machine strong{font-size:.93rem;color:#24465a}.daily-machine span{font-size:.72rem;color:#60768a;word-break:break-word}.daily-machine small{font-size:.72rem;color:#16706c}
+.daily-machine.empty{background:#fafbfc}.daily-axis{position:relative;min-height:74px;background:#fff}.daily-hour-cells{position:absolute;inset:0}.daily-hour-cell{border-right:1px solid #e2eaf0;background:transparent}.daily-hour-cell:nth-child(2n){background:#f7fafc}.daily-axis.is-holiday .daily-hour-cell{background:#f7f1eb}.daily-axis.is-holiday .daily-hour-cell:nth-child(2n){background:#f4ede5}
+.daily-plan{position:absolute;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:56px;border:2px solid #377c89;border-radius:7px;background:repeating-linear-gradient(135deg,#f5f7f8,#f5f7f8 8px,#e5ecf0 8px,#e5ecf0 14px);color:#243e50;padding:5px 7px;text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer;box-shadow:0 1px 3px #00000014;touch-action:manipulation}
+.daily-plan:focus-visible{outline:3px solid #f0b745;outline-offset:1px}.daily-plan.is-selected{border-color:#1669a9;box-shadow:0 0 0 3px #78c9f9b3;z-index:5}.daily-plan.is-active{background:repeating-linear-gradient(135deg,#f5f7f8,#f5f7f8 8px,#e5ecf0 8px,#e5ecf0 14px)}.daily-plan.is-auxiliary{border-color:#7e8794;background:#edf0f3}.daily-plan.is-auxiliary.is-active{background:#edf0f3}
+.daily-plan .daily-work-span{position:absolute;top:0;bottom:0;background:rgba(32,158,137,.50);z-index:0;pointer-events:none}.daily-plan.is-auxiliary .daily-work-span{background:#a1b5c455}.daily-plan .daily-plan-name,.daily-plan .daily-plan-meta{position:relative;z-index:1;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;pointer-events:none}
+.daily-plan .daily-plan-name{font-size:.76rem;font-weight:780}.daily-plan .daily-plan-meta{font-size:.67rem;color:#385c68}.daily-empty-message{position:absolute;top:50%;left:1.5rem;transform:translateY(-50%);font-size:.76rem;color:#8a9aa8}
+.daily-legend{display:flex;gap:15px;padding:11px 14px;flex-wrap:wrap;color:#596f80;font-size:.72rem}.daily-orphans{padding:10px 14px;background:#fff5e4;border-top:1px solid #eacfae;color:#815414;font-size:.79rem}
+.daily-sidebar{display:flex;flex-direction:column;gap:10px;min-width:0}.daily-side-panel{background:#fff;border:1px solid #d9e2e8;border-radius:10px;min-width:0}.daily-side-panel>summary{padding:13px 12px;cursor:pointer;font-size:.86rem;color:#254d63}.daily-side-body{padding:2px 12px 13px;display:grid;gap:9px}.daily-side-help{font-size:.77rem;line-height:1.55;color:#4c6370;background:#f0f7fa;padding:9px 10px;border-radius:7px;margin:0}.daily-worker-search{display:grid;gap:4px;font-size:.75rem}.daily-sidebar h3{font-size:.83rem;color:#315364;margin:7px 0 0}
+.daily-palette{display:flex;flex-wrap:wrap;gap:6px;max-height:172px;overflow-y:auto}.daily-token{font-size:.75rem!important;border:1px solid #c6d6df;border-radius:999px;background:#f4f9fb;color:#245566;padding:5px 10px;cursor:grab;line-height:1.25}.daily-token.is-chosen{outline:2px solid #168b80;background:#d8f2ee}.daily-token[data-category='NOTICE']{background:#fff5dc;color:#805413}.daily-token[data-category='QUALITY']{background:#eaf1ff;color:#335ca5}.daily-token-status{padding:7px 8px;background:#f0f9f7;color:#196259;font-size:.76rem;margin:0;border-radius:6px}
+.daily-selected-plan{border:1px dashed #c7d7df;padding:10px;border-radius:7px;color:#506574;font-size:.78rem;line-height:1.55}.daily-selected-plan strong{color:#264a5c}.daily-assigned-entries{display:grid;gap:5px}.daily-entry{display:flex;gap:6px;align-items:center;justify-content:space-between;border:1px solid #dbe5ea;border-radius:6px;padding:6px 8px;font-size:.76rem}.daily-entry button{font-size:.7rem!important;padding:3px 7px}.daily-manual-form{display:grid;gap:8px;border-top:1px solid #e1e9ed;padding-top:8px}.daily-manual-form label{display:grid;gap:3px;font-size:.75rem}.daily-manual-form button{justify-self:stretch}.daily-manage-row{display:flex;justify-content:space-between;gap:4px;align-items:center;margin-bottom:4px;font-size:.75rem}.daily-manage-row button{padding:3px 7px;font-size:.7rem!important}
+@media(max-width:1140px){.daily-content{grid-template-columns:minmax(0,1fr)}.daily-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.daily-sidebar>.daily-side-panel:first-child{grid-column:1/-1}.daily-palette{max-height:145px}}
+@media(max-width:660px){.daily-hero{padding:13px;align-items:flex-start;flex-wrap:wrap}.daily-hero h1{font-size:1.35rem}.daily-board{--machine-width:148px;--hour-width:52px;--axis-width:1248px}.daily-sidebar{display:flex}.daily-daynav{gap:5px}.daily-daynav input{min-width:130px}.daily-metrics{gap:5px}.daily-metric{padding:7px 10px;min-width:110px}.daily-machine{padding:7px}.daily-plan{padding:4px}}
+@media print{header,footer,.help-context,.daily-toolbar,.daily-sidebar,.daily-hero-actions,.daily-message,.daily-metrics,.daily-orphans{display:none!important}body.app-page:has(#daily-board)>main{padding:0!important}.daily-content{display:block}.daily-matrix-scroll{overflow:visible;max-height:none}.daily-board{--machine-width:120px;--hour-width:35px;--axis-width:840px}.daily-hero{background:#fff!important;color:#111;padding:0 0 10px}.daily-hero p:last-child{color:#333}.daily-eyebrow{color:#333}.daily-board-panel{border:0}.daily-table-caption{padding:5px 0}.daily-plan{box-shadow:none} @page{size:A3 landscape;margin:9mm}}
+
+
+/* 2026-11-22: 品番の直下へ作業者ﾊﾞｰを配置。ﾃﾞｽｸﾄｯﾌﾟは24時間を横ｽｸﾛｰﾙ無しで表示。 */
+.daily-board{--machine-width:152px;--axis-width:auto;--hour-width:auto}
+.daily-hero{background:#233c4c;padding:9px 13px;border-radius:8px;min-height:44px}
+.daily-hero-title{display:flex;align-items:center;gap:13px}
+.daily-hero h1{font-size:1.23rem;line-height:1.35}
+.daily-hero-title>span{font-size:.77rem;font-weight:650;color:#b2dbd9}
+.daily-hero-actions a,.daily-hero-actions button{font-size:.74rem;padding:5px 9px}
+.daily-toolbar{padding:9px 0 10px}.daily-board button,.daily-board input,.daily-board select{font-size:.8rem}
+.daily-metrics,.daily-live-note{display:none!important}
+.daily-message{display:none;margin:0 0 8px;padding:7px 10px}
+.daily-message.is-visible{display:block}
+.daily-content{grid-template-columns:minmax(0,1fr) 268px;gap:9px}
+.daily-table-caption{padding:9px 12px}.daily-table-caption h2{font-size:.98rem}
+.daily-matrix-scroll{max-height:calc(100vh - 200px);min-height:120px;overflow-y:auto;overflow-x:auto}
+#daily-matrix{width:100%;min-width:0;font-size:.74rem}
+.daily-matrix-head,.daily-matrix-row{grid-template-columns:var(--machine-width) minmax(0,1fr)}
+.daily-head-machine,.daily-machine{padding:6px 9px}
+.daily-hour-head,.daily-hour-cells{grid-template-columns:repeat(24,minmax(0,1fr));min-width:0}
+.daily-hour-head{height:30px}.daily-hour-label{padding:8px 0 4px;font-size:.66rem;overflow:hidden;font-weight:650}
+.daily-axis{min-height:51px}.daily-machine{gap:3px}.daily-machine strong{font-size:.83rem}
+.daily-machine span{font-size:.69rem}.daily-machine small{display:none}
+.daily-plan{min-height:0!important;height:30px!important;max-height:30px;padding:2px 5px;border:1px solid #3b9196;border-radius:4px;gap:0;line-height:1.15;z-index:2;box-shadow:none}
+.daily-plan .daily-plan-name{font-size:.72rem}.daily-plan .daily-plan-meta{font-size:.62rem;margin-top:2px}
+.daily-worker-lane{position:absolute;z-index:3;height:20px;min-height:20px;border-radius:3px;box-sizing:border-box;outline:none}
+.daily-worker-lane.is-empty{border:1px dashed #d5e4e9;background:#f3fafb6e}
+.daily-worker-lane.is-empty.is-drop-target,.daily-plan.is-drop-target{background:#d0f6e9!important;outline:2px solid #17a48c;outline-offset:0}
+.daily-worker-bar{position:absolute;top:0;height:20px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:2px;overflow:hidden;border:1px solid #6c9ac7;border-radius:3px;background:linear-gradient(180deg,#e3effe,#c8defa);color:#183955;cursor:grab;white-space:nowrap;user-select:none;touch-action:none;box-shadow:none}
+.daily-worker-bar.is-dragging{z-index:15;cursor:grabbing;opacity:.94;box-shadow:0 3px 7px #17395150}
+.daily-worker-bar.is-conflict{background:#ffe1da;border-color:#bb4c39}
+.daily-worker-name{font-size:.65rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650;pointer-events:none;min-width:0}
+.daily-bar-handle{flex:none;width:6px;height:100%;cursor:ew-resize;background:#8baed149;border-right:1px solid #80a8ce}
+.daily-bar-handle:last-child{border-right:0;border-left:1px solid #80a8ce}
+.daily-empty-message{font-size:.71rem;left:10px}
+.daily-legend{padding:8px 10px;gap:10px;font-size:.69rem}
+.daily-sidebar{gap:8px;max-height:calc(100vh - 163px);overflow-y:auto}
+.daily-side-panel>summary{padding:9px 10px;font-size:.8rem}.daily-side-body{padding:2px 9px 10px;gap:7px}
+.daily-side-help{padding:6px 8px;font-size:.7rem}.daily-palette{max-height:105px;gap:4px}.daily-token{padding:4px 7px;font-size:.71rem!important}
+.daily-selected-plan{padding:7px;font-size:.72rem}.daily-entry{padding:4px 6px;font-size:.7rem}
+@media(max-width:990px){.daily-content{grid-template-columns:minmax(0,1fr)}.daily-board{--machine-width:140px}.daily-matrix-scroll{max-height:58vh}.daily-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}}
+@media(max-width:660px){.daily-board{--machine-width:135px}.daily-content{gap:7px}.daily-hero{padding:8px 10px}.daily-hero h1{font-size:1rem}.daily-hero-title>span{font-size:.69rem}.daily-sidebar{display:flex}.daily-matrix-scroll{max-height:65vh}.daily-matrix-head,.daily-matrix-row{grid-template-columns:var(--machine-width) 960px}#daily-matrix{width:max-content;min-width:0}.daily-hour-head,.daily-hour-cells{width:960px}.daily-daynav input{min-width:120px}}
+@media print{.daily-sidebar,.daily-hero-actions{display:none!important}.daily-board{--machine-width:112px}#daily-matrix{width:100%}.daily-content{display:block}.daily-matrix-scroll{max-height:none;overflow:visible}.daily-matrix-head,.daily-matrix-row{grid-template-columns:var(--machine-width) minmax(0,1fr)}.daily-hour-head,.daily-hour-cells{grid-template-columns:repeat(24,minmax(0,1fr));width:auto}.daily-plan,.daily-worker-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A3 landscape;margin:8mm}}
+
+/* 右の補助ﾊﾟﾈﾙは初期閉じ。操作時のみ展開しｶﾞﾝﾄを主役にする。 */
+.daily-side-panel:not([open]){min-height:0}
+.daily-side-panel:not([open])>summary{padding:8px 10px}
+.daily-side-panel[open]>.daily-side-body{padding-top:3px}
+
+/* 幅の狭いPCでは右の補助欄を下段へ移し、24時間目盛りの判読性を維持。 */
+@media screen and (min-width:941px) and (max-width:1180px){
+ .daily-content{grid-template-columns:minmax(0,1fr)}
+ .daily-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}
+ .daily-sidebar>.daily-side-panel:first-child{grid-column:1/-1}
+}
+@media screen and (max-width:940px){
+ .daily-board{--machine-width:135px}
+ .daily-matrix-head,.daily-matrix-row{grid-template-columns:var(--machine-width) 960px}
+ #daily-matrix{width:max-content;min-width:0}
+ .daily-hour-head,.daily-hour-cells{width:960px}
+}
+
+/* 2026-11-22: 設備別ｽｹｼﾞｭｰﾙを全幅の主画面に。補助操作は開いた時のみ右側に表示。 */
+.daily-board{--machine-width:160px;--hour-width:48px;--axis-width:1152px}
+.daily-content{display:block;min-width:0}
+.daily-board-panel{width:100%;min-width:0}
+.daily-table-caption{padding:6px 11px;min-height:39px}
+.daily-table-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+.daily-side-toggle{min-height:29px!important;padding:4px 9px!important;background:#e8f5f3;color:#135b5b;border:1px solid #a8d2d2;white-space:nowrap}
+.daily-side-toggle.is-active{background:#136f70;color:#fff}
+.daily-matrix-scroll{max-height:calc(100vh - 230px);min-height:0;overflow-x:hidden}
+/* 24時間全体を表幅へ収め、横方向の追加余白を設けない。 */
+#daily-matrix{min-width:0;width:100%;padding-right:0;box-sizing:border-box}
+.daily-matrix-head,.daily-matrix-row{grid-template-columns:var(--machine-width) var(--axis-width)}
+.daily-hour-head,.daily-hour-cells{width:var(--axis-width);grid-template-columns:repeat(24,var(--hour-width))}
+.daily-hour-label{font-size:clamp(.59rem,.70vw,.74rem);padding:9px 0 6px;overflow:hidden}
+.daily-side-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #d2e1e8;background:#e8f3f5;color:#264e61;font-size:12px}
+.daily-side-heading button{padding:4px 8px!important;min-height:28px!important}
+.daily-sidebar{position:fixed;z-index:90;top:80px;right:12px;bottom:10px;width:min(345px,calc(100vw - 24px));max-height:none;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:0 7px 9px;background:#f8fbfd;border:1px solid #b9ced8;border-radius:10px;box-shadow:-6px 8px 24px #1e3c5355}
+.daily-sidebar[hidden]{display:none!important}
+.daily-sidebar .daily-side-panel{flex:none}
+.daily-hero{min-height:38px;padding:6px 11px;border-radius:7px}
+.daily-hero h1{font-size:1.1rem}
+.daily-toolbar{padding:6px 0;gap:5px}
+.daily-legend{padding:5px 10px}
+@media(max-width:990px){.daily-content{display:block}.daily-sidebar{position:fixed;display:flex;top:70px;right:8px;bottom:8px;max-height:none;overflow-y:auto}.daily-board{--machine-width:140px}}
+@media(max-width:660px){.daily-board{--machine-width:130px}.daily-matrix-head,.daily-matrix-row{grid-template-columns:var(--machine-width) var(--axis-width)}.daily-hour-head,.daily-hour-cells{width:var(--axis-width)}#daily-matrix{width:calc(var(--machine-width) + var(--axis-width))}.daily-matrix-scroll{max-height:calc(100vh - 170px)}.daily-hour-label{font-size:.64rem}}
+@media print{.daily-side-toggle,.daily-side-heading{display:none!important}.daily-board{--machine-width:112px;--hour-width:35px;--axis-width:840px}.daily-matrix-scroll{min-height:0}}
+
+/* 2026-11-22 自動検知は異常がある時だけｺﾝﾊﾟｸﾄに表示。表幅は一切狭めない。 */
+.daily-auto-hint{padding:3px 7px!important;min-height:26px!important;border:1px solid #b6ced8;background:#eff6f9;color:#305269;font-size:.72rem!important;font-weight:650;white-space:nowrap}
+.daily-auto-hint.is-warning{background:#fff0e9;border-color:#e7aaa3;color:#9d352c}
+.daily-auto-hint[hidden],.daily-auto-split[hidden]{display:none!important}
+.daily-worker-bar.is-worker-overlap{border:2px solid #ca473c!important;background:#fff0e8;box-shadow:inset 0 0 0 1px #ffffffbb}
+.daily-worker-bar.is-worker-overlap .daily-worker-name:before{content:'⚠ ';color:#9c352b}
+.daily-auto-split{background:#e6f4f2;border:1px solid #a1cdc6;color:#116361;font-weight:650;max-width:100%;width:100%}
+@media(max-width:660px){.daily-auto-hint{padding:3px 5px!important;font-size:.67rem!important}.daily-table-actions{flex-wrap:wrap}}
+@media print{.daily-auto-hint,.daily-auto-split{display:none!important}}
+
+/* 2026-11-22: 休日画面のﾅﾋﾞｹﾞｰｼｮﾝに合わせ、作業表の日付操作を3要素に統一。 */
+body.app-page .daily-board .daily-toolbar{display:flex;justify-content:flex-start;align-items:center;padding:5px 0 7px;min-height:0;gap:0}
+body.app-page .daily-board .daily-daynav{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:7px;max-width:100%}
+body.app-page .daily-board .daily-daynav button{min-height:32px;padding:5px 11px;white-space:nowrap;border-radius:6px}
+body.app-page .daily-board .daily-daynav input[type=date]{width:155px;min-width:0;min-height:32px;padding:4px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
+@media(max-width:430px){body.app-page .daily-board .daily-daynav{gap:5px}body.app-page .daily-board .daily-daynav button{padding:4px 7px}body.app-page .daily-board .daily-daynav input[type=date]{width:min(150px,39vw)}}
+
+/* 2026-11-22: 作業表の見出し・操作位置を他ﾍﾟｰｼﾞと統一。 */
+body.app-page:has(#daily-board)>main{padding-top:14px}
+body.app-page #daily-board .daily-page-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px 16px;flex-wrap:wrap;margin:0 0 10px;padding:0;
+  background:transparent;border:none;box-shadow:none;
+}
+body.app-page #daily-board .daily-page-title{
+  display:flex;align-items:center;gap:10px;
+  margin:0;padding:0;color:#25384b;font-size:26px;letter-spacing:.05em;
+  font-weight:700;line-height:1.5;
+}
+body.app-page #daily-board .daily-page-title>.app-icon{
+  width:23px;height:23px;flex:0 0 23px;color:#497588;margin:0;
+}
+body.app-page #daily-board .daily-page-actions{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto;
+}
+body.app-page #daily-board .daily-page-actions a,
+body.app-page #daily-board .daily-page-actions button{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:30px;padding:4px 10px;font-size:.78rem;
+  border:1px solid #c9d7df;border-radius:6px;background:#fff;color:#27516a;
+}
+/* 見出し行：左=設備名 / 中央=前日・日付・翌日 / 右=割当操作 */
+body.app-page #daily-board .daily-table-caption{
+  display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);
+  align-items:center;gap:6px 12px;min-height:44px;
+  padding:6px 10px;
+}
+body.app-page #daily-board .daily-table-caption h2{
+  margin:0;white-space:nowrap;font-size:var(--ui-heading);line-height:1.3;
+}
+body.app-page #daily-board .daily-table-caption .daily-daynav{
+  display:inline-flex;justify-self:center;align-items:center;justify-content:center;
+  flex-wrap:nowrap;gap:5px;min-width:0;margin:0;
+}
+body.app-page #daily-board .daily-table-caption .daily-daynav button{
+  min-height:29px;padding:4px 8px;white-space:nowrap;
+  border-radius:5px;font-size:var(--ui-action);
+}
+body.app-page #daily-board .daily-table-caption .daily-daynav input[type=date]{
+  width:139px;min-width:0;min-height:29px;padding:3px 6px;
+  font-size:var(--ui-value);font-variant-numeric:tabular-nums;border-radius:5px;
+}
+body.app-page #daily-board .daily-table-caption .daily-table-actions{
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+  margin:0;gap:5px;min-width:0;
+}
+@media(max-width:900px){
+  body.app-page #daily-board .daily-table-caption{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
+  body.app-page #daily-board .daily-table-caption .daily-daynav{justify-self:end}
+  body.app-page #daily-board .daily-table-caption .daily-table-actions{grid-column:1/-1;justify-content:flex-end}
+}
+@media(max-width:520px){
+  body.app-page #daily-board .daily-page-title{font-size:23px}
+  body.app-page #daily-board .daily-table-caption{grid-template-columns:1fr;gap:6px;padding:7px 9px}
+  body.app-page #daily-board .daily-table-caption .daily-daynav{justify-self:start}
+  body.app-page #daily-board .daily-table-caption .daily-table-actions{grid-column:1;justify-content:flex-start}
+  body.app-page #daily-board .daily-table-caption .daily-daynav input[type=date]{width:min(135px,35vw)}
+}
+@media print{body.app-page #daily-board .daily-page-actions{display:none!important}}
+
+/* 2026-11-22: 作業表ﾀｲﾄﾙを全ﾍﾟｰｼﾞ共通の文字ｻｲｽﾞに合わせる。 */
+body.app-page #daily-board .daily-page-title{font-size:var(--ui-title,21px);letter-spacing:normal;line-height:1.35;font-weight:700;border:0}
+body.app-page #daily-board .daily-page-heading{margin-bottom:8px}
+/* 設備別ｽｹｼﾞｭｰﾙの日時操作は左右の領域幅に左右されず中央へ配置。 */
+@media(min-width:901px){body.app-page #daily-board .daily-table-caption{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}body.app-page #daily-board .daily-table-caption .daily-daynav{justify-self:center}}
+@media(min-width:521px) and (max-width:900px){body.app-page #daily-board .daily-table-caption{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}body.app-page #daily-board .daily-table-caption .daily-daynav{justify-self:center}body.app-page #daily-board .daily-table-caption .daily-table-actions{grid-column:3;justify-content:flex-end}}
+@media(max-width:520px){body.app-page #daily-board .daily-page-title{font-size:var(--ui-title,21px)}body.app-page #daily-board .daily-table-caption .daily-daynav{justify-self:center}}
+
+/* 全画面共通の文字階層（ui-compact.cssの標準／大きい文字に追従）。 */
+body.app-page #daily-board .daily-page-actions :is(a,button),
+body.app-page #daily-board .daily-table-caption .daily-daynav button,
+body.app-page #daily-board .daily-table-actions button {font-size:var(--ui-action)}
+body.app-page #daily-board .daily-table-caption h2{font-size:var(--ui-heading)}
+body.app-page #daily-board .daily-side-panel>summary,
+body.app-page #daily-board .daily-selected-plan,
+body.app-page #daily-board .daily-entry,
+body.app-page #daily-board .daily-manual-form label{font-size:var(--ui-label)}
+body.app-page #daily-board .daily-sidebar h3{font-size:var(--ui-subheading)}
+body.app-page #daily-board .daily-side-help,
+body.app-page #daily-board .daily-live-note{font-size:var(--ui-note)}
+/* 24時間をPC一画面に収めるため、時刻とﾊﾞｰ内文字は専用の密度を維持。拡大ﾓｰﾄﾞでは読める範囲で拡大。 */
+body.app-page.ui-large-text #daily-board .daily-hour-label{font-size:clamp(11px,.8vw,13px)}
+body.app-page.ui-large-text #daily-board .daily-machine strong{font-size:var(--ui-label)}
+body.app-page.ui-large-text #daily-board .daily-machine span,
+body.app-page.ui-large-text #daily-board .daily-plan-name,
+body.app-page.ui-large-text #daily-board .daily-worker-name{font-size:var(--ui-note)}
+body.app-page.ui-large-text #daily-board .daily-plan-meta{font-size:clamp(11px,.75vw,12px)}
+
+
+/* 2026-11-23: 作業表のﾊﾞｰ可読性を修正（30pxで2行を描画しない）。 */
+body.app-page #daily-board .daily-plan{
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+  gap:0;height:30px!important;min-height:30px!important;max-height:30px!important;
+  padding:0 7px;line-height:1.3;white-space:nowrap;overflow:hidden;
+  color:#15394a;border:1px solid #559e9b;border-radius:5px;
+  background:repeating-linear-gradient(135deg,#d6efeb 0 8px,#c9e8e3 8px 15px);
+  container-type:inline-size;
+}
+body.app-page #daily-board .daily-plan.is-auxiliary{
+  color:#263b4c;border-color:#8897a4;background:#e8edf2;
+}
+body.app-page #daily-board .daily-plan .daily-work-span{
+  background:var(--daily-plan-fill,#8bd0c5);z-index:0;pointer-events:none;
+}
+body.app-page #daily-board .daily-plan.is-auxiliary .daily-work-span{
+  background:#d4dfe6;
+}
+body.app-page #daily-board .daily-plan .daily-plan-name,
+body.app-page #daily-board .daily-plan .daily-plan-short{
+  position:relative;z-index:1;flex:1 1 auto;min-width:0;
+  margin:0;padding:0;max-width:100%;width:auto;
+  font-size:13px;font-weight:750;line-height:1.45;
+  color:inherit;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  align-self:center;pointer-events:none;
+}
+body.app-page #daily-board .daily-plan .daily-plan-short{display:none}
+/* 工程表と同じL/R側記号をﾊﾞｰの左端に置き、同一設備の2段表示でも品番を読めるようにする。 */
+body.app-page #daily-board .daily-lr-badge{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;width:20px;height:20px;margin-right:5px;border:1px solid #8a81c9;border-radius:4px;background:#f1efff;color:#5448a5;font-size:11px;font-weight:800;line-height:1}
+body.app-page #daily-board .daily-lr-badge.is-left{border-color:#79b2ce;background:#e5f4fb;color:#276b8b}
+body.app-page #daily-board .daily-lr-badge.is-right{border-color:#d8a56c;background:#fff0e1;color:#9a5a27}
+body.app-page #daily-board .daily-plan .daily-plan-meta{display:none!important}
+body.app-page #daily-board .daily-plan.is-selected{border-color:#1767a4;box-shadow:0 0 0 2px #85c3ed;z-index:5}
+/* 必要な横幅がないときは、読めない文章を無理に縮めず「型替」「材料」などを表示する。 */
+@container (max-width:110px){
+  .daily-plan-name{display:none!important}
+  .daily-plan-short{display:block!important;font-size:12px!important;text-align:center!important}
+}
+@container (max-width:56px){
+  .daily-plan-short{font-size:11px!important}
+}
+@container (max-width:40px){
+  .daily-plan-short{font-size:10px!important;letter-spacing:-.05em}
+}
+body.app-page.ui-large-text #daily-board .daily-plan .daily-plan-name,
+body.app-page.ui-large-text #daily-board .daily-plan .daily-plan-short{font-size:14px}
+@media print{
+  body.app-page #daily-board .daily-plan{background:#e0efed;print-color-adjust:exact}
+}
+
+/* 2026-11-23: 工場別ｸﾞﾙｰﾌﾟ表示。ｽｸﾛｰﾙはｻｲﾄﾞﾊﾟﾈﾙ1か所に統一。 */
+body.app-page #daily-board #daily-worker-palette.daily-palette{display:flex;flex-direction:column;flex-wrap:nowrap;gap:9px;max-height:none;overflow:visible;min-width:0}
+body.app-page #daily-board .daily-worker-group{min-width:0;padding:8px;background:#fff;border:1px solid #d8e4ed;border-radius:8px;display:grid;gap:7px}
+body.app-page #daily-board .daily-worker-group-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#30566b;font-size:var(--ui-subheading,13px);min-width:0}
+body.app-page #daily-board .daily-worker-group-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.app-page #daily-board .daily-worker-group-heading span{flex:none;font-size:var(--ui-meta,11px);color:#688091}
+body.app-page #daily-board .daily-worker-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+body.app-page #daily-board .daily-worker-group-grid .daily-token{display:flex;justify-content:flex-start;align-items:center;min-height:37px;max-width:100%;width:100%;min-width:0;text-align:left;padding:6px 8px;border-radius:6px;font-size:var(--ui-action,12px)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+body.app-page #daily-board .daily-worker-empty{display:block;padding:10px;background:#f5f8fb;border-radius:6px;color:#667d8e;line-height:1.5}
+@media(max-width:370px){body.app-page #daily-board .daily-worker-group-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* 作業者は検索／ｸﾞﾙｰﾌﾟ一覧／氏名一覧を併用。2列ｶｰﾄﾞの並びを保つ。 */
+body.app-page #daily-board .daily-worker-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+body.app-page #daily-board .daily-worker-pickers>label{display:grid;gap:4px;min-width:0;font-size:var(--ui-meta,11px);color:#486478;font-weight:600}
+body.app-page #daily-board .daily-worker-pickers>label:first-child{grid-column:1/-1}
+body.app-page #daily-board .daily-worker-pickers input,
+body.app-page #daily-board .daily-worker-pickers select{display:block;width:100%;min-width:0;box-sizing:border-box;height:36px;padding:5px 8px;font-size:var(--ui-action,12px);color:#24455b;background:#fff;border:1px solid #b8cbd7;border-radius:6px}
+@media(max-width:360px){body.app-page #daily-board .daily-worker-pickers{grid-template-columns:1fr}}
+
+/* 2026-11-23: 作業者の選択解除、削除、空段抑制。短いﾊﾞｰは右ｸﾘｯｸ/Delで解除。 */
+body.app-page #daily-board .daily-worker-bar{container-type:inline-size}
+body.app-page #daily-board .daily-worker-bar.is-worker-selected{outline:2px solid #1569ab;outline-offset:1px;z-index:6}
+body.app-page #daily-board .daily-worker-bar .daily-bar-delete{position:absolute;z-index:8;top:1px;right:1px;display:flex;align-items:center;justify-content:center;width:17px;height:16px;min-height:0;padding:0;border:1px solid #c9dbe3;border-radius:3px;background:#fff;color:#8c3030;font-weight:800;font-size:14px!important;line-height:1;opacity:0;cursor:pointer}
+body.app-page #daily-board .daily-worker-bar:is(:hover,:focus-within,.is-worker-selected) .daily-bar-delete{opacity:1}
+body.app-page #daily-board .daily-worker-bar .daily-bar-delete:focus-visible{opacity:1;outline:2px solid #1569ab}
+@container (max-width:85px){.daily-bar-delete{display:none!important}}
+@media(hover:none){body.app-page #daily-board .daily-worker-bar .daily-bar-delete{opacity:1}}
+
+body.app-page #daily-board .daily-worker-bar{padding-right:19px}
+@container (max-width:85px){.daily-worker-name{padding-right:0!important}}
+
+/* 休日を跨ぐ計画のうち、選択日の停止部分のみが見えるようにする。 */
+body.app-page #daily-board .daily-plan-holiday-shade{position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(135deg,rgba(84,101,118,.22) 0 3px,rgba(255,255,255,.14) 3px 8px)}
+body.app-page #daily-board .daily-plan-name,body.app-page #daily-board .daily-plan-short{position:relative;z-index:3}
+
+/* 2026-11-23: 詳細ﾊﾟﾈﾙの過大な空白を解消し、項目を揃える。
+ * 機能・保存APIは変更せず、ｽｸﾛｰﾙはｻｲﾄﾞﾊﾟﾈﾙ自身が担当する。
+ */
+body.app-page #daily-board .daily-sidebar{
+  top:72px;bottom:auto;height:auto;max-height:calc(100dvh - 84px);
+  width:min(368px,calc(100vw - 16px));right:8px;
+  gap:5px;padding:0 7px 7px;align-items:stretch;overflow-y:auto;
+}
+body.app-page #daily-board .daily-sidebar>.daily-side-heading{
+  position:sticky;top:0;z-index:4;min-height:38px;
+  padding:5px 8px;margin:0 -7px 0;
+  font-size:var(--ui-label,12px);
+}
+body.app-page #daily-board .daily-sidebar>details.daily-side-panel{
+  display:block;flex:none;margin:0!important;border-radius:7px;min-height:0;
+}
+body.app-page #daily-board .daily-sidebar>details.daily-side-panel>summary{
+  min-height:33px;padding:6px 9px;line-height:1.35;font-size:var(--ui-label,12px);
+}
+body.app-page #daily-board .daily-side-body{display:grid;gap:6px;padding:5px 8px 8px;min-width:0}
+body.app-page #daily-board .daily-side-help{padding:5px 7px;line-height:1.4;font-size:var(--ui-note,11px)}
+body.app-page #daily-board .daily-sidebar h3{margin:3px 0 0;line-height:1.25;font-size:var(--ui-subheading,15px)}
+body.app-page #daily-board .daily-worker-pickers{gap:5px 7px}
+body.app-page #daily-board .daily-worker-pickers>label{gap:3px;line-height:1.25}
+body.app-page #daily-board .daily-worker-pickers input,
+body.app-page #daily-board .daily-worker-pickers select{height:33px;min-height:33px;padding:4px 7px}
+/* 工場名ではなく、取得済み作業者の所属数に応じて共通の表示条件を適用。 */
+body.app-page #daily-board .daily-worker-pickers>label.daily-worker-group-picker[hidden]{display:none!important}
+body.app-page #daily-board .daily-worker-pickers>label.daily-worker-group-picker[hidden]+label{grid-column:1/-1}
+body.app-page #daily-board .daily-worker-group{gap:5px;padding:6px;border-radius:6px}
+body.app-page #daily-board .daily-worker-group-heading{gap:5px;line-height:1.35}
+body.app-page #daily-board .daily-worker-group-grid{gap:5px}
+body.app-page #daily-board .daily-worker-group-grid .daily-token{
+  min-height:32px;padding:5px 7px;border-radius:5px;box-sizing:border-box;
+}
+/* 作業・注意のﾃﾝﾌﾟﾚｰﾄも作業者と同じ幅の2列に整列。 */
+body.app-page #daily-board #daily-template-palette.daily-palette{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;max-height:none;overflow:visible;min-width:0;
+}
+body.app-page #daily-board #daily-template-palette>.daily-token{
+  display:flex;justify-content:center;align-items:center;min-width:0;width:100%;
+  min-height:33px;padding:5px 6px;border-radius:5px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.3;
+}
+body.app-page #daily-board .daily-manual-form{gap:6px;padding-top:6px}
+body.app-page #daily-board .daily-manage-row{gap:5px;margin:0 0 4px}
+@media(max-width:390px){
+  body.app-page #daily-board .daily-sidebar{top:60px;max-height:calc(100dvh - 70px);right:4px;width:calc(100vw - 8px);padding:0 5px 5px}
+  body.app-page #daily-board .daily-sidebar>.daily-side-heading{margin:0 -5px}
+}
+
+/* 2026-11-23: 作業・注意ﾃﾝﾌﾟﾚｰﾄを用途別に分類（7分類）、検索・開閉に対応。 */
+body.app-page #daily-board .daily-template-search-label{display:grid;gap:4px;font-size:var(--ui-meta,11px);color:#486478;font-weight:600;min-width:0}
+body.app-page #daily-board #daily-template-search{box-sizing:border-box;width:100%;min-width:0;height:33px;min-height:33px;padding:4px 8px;border:1px solid #b8cbd7;background:#fff;border-radius:6px;font-size:var(--ui-action,12px)}
+body.app-page #daily-board #daily-template-palette.daily-palette{display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;min-width:0;max-height:none;overflow:visible}
+/* 分類別ﾃﾝﾌﾟﾚｰﾄの余白補正：ui-compact.css の main details {margin-block:8px} を限定解除。 */
+body.app-page main #daily-board #daily-template-palette > details.daily-template-group {
+  margin:0;
+  margin-block:0;
+}
+body.app-page #daily-board .daily-template-group{display:block;min-width:0;border:1px solid #d7e3eb;border-radius:7px;background:#fff;overflow:hidden}
+body.app-page #daily-board .daily-template-group[open]{border-color:#bad4dd}
+body.app-page #daily-board .daily-template-group-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;padding:5px 9px;cursor:pointer;background:#f1f7fa;color:#254d63;font-size:var(--ui-label,12px);font-weight:700;list-style-position:inside}
+body.app-page #daily-board .daily-template-group-heading:hover{background:#e5f1f6}
+body.app-page #daily-board .daily-template-group-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.app-page #daily-board .daily-template-group-count{flex:none;color:#56758a;font-weight:500;font-size:var(--ui-meta,11px)}
+body.app-page #daily-board .daily-template-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px;min-width:0}
+body.app-page #daily-board .daily-template-group-grid>.daily-token{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:34px;height:auto;max-height:51px;padding:5px 7px;border-radius:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;text-align:left;font-size:var(--ui-action,12px)!important}
+body.app-page #daily-board .daily-template-group .daily-token[data-category=NOTICE]{background:#fff5e8;color:#815521;border-color:#eed9b7}
+body.app-page #daily-board .daily-template-group .daily-token[data-category=SAFETY]{background:#fff1ed;color:#a24434;border-color:#e8c8bd}
+body.app-page #daily-board .daily-template-group .daily-token[data-category=QUALITY]{background:#edf3ff;color:#31588d;border-color:#cad7ed}
+body.app-page #daily-board .daily-template-group .daily-token[data-category=MATERIAL]{background:#eff8f1;color:#34664b;border-color:#c6dfcb}
+body.app-page #daily-board .daily-template-group .daily-token[data-category=EQUIPMENT]{background:#f1f4f8;color:#435c76;border-color:#d0dae5}
+body.app-page #daily-board .daily-template-group .daily-token.is-chosen{outline:2px solid #178b80;outline-offset:-1px;background:#d8f2ee}
+body.app-page #daily-board .daily-template-empty{display:block;padding:9px;color:#587183;background:#f5f9fb;border-radius:6px}
+body.app-page #daily-board .daily-template-manage-group{border:1px solid #d8e4eb;border-radius:6px;background:#fff;margin:5px 0;overflow:hidden}
+body.app-page #daily-board .daily-template-manage-group>summary{cursor:pointer;padding:8px 9px;background:#f1f7fa;color:#2a5265;font-size:var(--ui-label,12px);font-weight:650}
+body.app-page #daily-board .daily-template-manage-items{padding:6px 7px}
+body.app-page #daily-board .daily-template-manage-items .daily-manage-row{min-width:0}
+body.app-page #daily-board .daily-template-manage-items .daily-manage-row span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:345px){body.app-page #daily-board .daily-template-group-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* 品番の直下1段は作業・注意。青い作業者ﾊﾞｰと区別する。 */
+body.app-page #daily-board .daily-template-lane{background:#faf8f6;border:1px dashed #bcb0a4}
+body.app-page #daily-board .daily-template-lane.is-drop-target{background:#ffe9b6;outline:2px solid #b98832}
+body.app-page #daily-board .daily-template-bar{background:#fff0cf;color:#68470b;border-color:#c79d51}
+body.app-page #daily-board .daily-template-bar.is-conflict{background:#ffe1da;border-color:#bb4c39}
+body.app-page #daily-board .daily-template-bar .daily-bar-handle{background:#e8c98b75;border-color:#c79d51}
+body.app-page #daily-board .daily-lane-caption{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:18px;text-align:center;color:#6c7e88;pointer-events:none}
+
+body.app-page #daily-board .daily-legend-template{color:#8d641c}
+
+/* 表の高さは品番・作業注意・実在する作業者段から計算。余分な固定の高さを持たせない。 */
+body.app-page #daily-board .daily-matrix-row,
+body.app-page #daily-board .daily-axis{min-height:0}
+
+body.app-page #daily-board .daily-token-status[hidden]{display:none!important}
+body.app-page #daily-board .daily-template-group-grid{align-items:stretch;gap:4px;padding:5px}
+body.app-page #daily-board .daily-template-group-grid>.daily-token{min-height:30px;padding:4px 6px}
+@media screen and (min-width:950px) and (min-height:500px){
+ body.app-page:has(#daily-board){height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ body.app-page:has(#daily-board)>header,body.app-page:has(#daily-board)>footer{flex:none}
+ body.app-page:has(#daily-board)>main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-block:6px}
+ body.app-page #daily-board{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+ body.app-page #daily-board .daily-page-heading{flex:none;margin-bottom:5px}
+ body.app-page #daily-board .daily-content{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+ body.app-page #daily-board .daily-board-panel{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+ body.app-page #daily-board .daily-table-caption{flex:none;min-height:0;padding:5px 9px}
+ body.app-page #daily-board .daily-matrix-scroll{flex:1 1 0;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
+ body.app-page #daily-board :is(.daily-legend,.daily-orphans,.daily-message){flex:none}
+ body.app-page #daily-board .daily-legend{padding:4px 9px;gap:8px}
+ body.app-page:has(#daily-board)>footer{padding-block:4px}
+}
+
+/* 2026-11-24: 新規作成と同じ画面端の全高ﾄﾞﾛﾜｰ。非ﾓｰﾀﾞﾙのまま作業表へ割付可能。 */
+body.app-page #daily-board{--daily-drawer-width:min(420px, 85vw)}
+body.app-page #daily-board .daily-sidebar{
+  position:fixed;inset:0 0 0 auto;z-index:90;
+  width:var(--daily-drawer-width);height:100vh;height:100dvh;max-height:none;
+  box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;
+  padding:0 10px 10px;gap:6px;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior-y:contain;background:#f5f8fa;
+  border:0;border-left:1px solid #c7d8e1;border-radius:0;
+  box-shadow:-6px 0 24px #1e3c5326;
+}
+body.app-page #daily-board .daily-sidebar>.daily-side-heading{
+  position:sticky;top:0;z-index:4;flex:none;min-height:52px;
+  margin:0 -10px;padding:9px 12px;gap:8px;background:#fff;
+  border-bottom:1px solid #d2e1e8;box-shadow:0 2px 5px #20374708;
+}
+body.app-page #daily-board .daily-sidebar>.daily-side-heading h2{
+  font-size:var(--ui-subheading,15px);line-height:1.4;margin:0;min-width:0;color:#24465a;
+}
+body.app-page #daily-board .daily-side-heading button{flex:none;white-space:nowrap;min-height:32px!important}
+body.app-page #daily-board .daily-sidebar[hidden]{display:none!important}
+/* 表の右側を覆わず、全時間帯へのﾄﾞﾛｯﾌﾟ先をｽｸﾛｰﾙで到達可能にする。 */
+@media screen and (min-width:950px){
+  body.app-page #daily-board.daily-sidebar-open{padding-right:calc(var(--daily-drawer-width) + 6px)}
+}
+@media print{body.app-page #daily-board .daily-sidebar{display:none!important}}
+
+/* 分類色は登録値を変更せず、一覧と割当ﾊﾞｰに共通適用する。 */
+body.app-page #daily-board :is(.daily-template-group,.daily-template-bar)[data-category=SETUP]{--category-bg:#e8d9f7;--category-ink:#53327d;--category-line:#a580c7}
+body.app-page #daily-board :is(.daily-template-group,.daily-template-bar)[data-category=QUALITY]{--category-bg:#ffe6a0;--category-ink:#674600;--category-line:#c59b32}
+body.app-page #daily-board :is(.daily-template-group,.daily-template-bar)[data-category=MATERIAL]{--category-bg:#e7edb5;--category-ink:#455411;--category-line:#99ac46}
+body.app-page #daily-board :is(.daily-template-group,.daily-template-bar)[data-category=EQUIPMENT]{--category-bg:#e3e4e5;--category-ink:#41464b;--category-line:#979ba0}
+body.app-page #daily-board :is(.daily-template-group,.daily-template-bar)[data-category=SAFETY]{--category-bg:#f8d4d4;--category-ink:#892828;--category-line:#cf8585}
+body.app-page #daily-board :is(.daily-template-group,.daily-template-bar)[data-category=NOTICE]{--category-bg:#ffd9b5;--category-ink:#81400d;--category-line:#ce935b}
+body.app-page #daily-board :is(.daily-template-group,.daily-template-bar)[data-category=HANDOFF]{--category-bg:#f5d6e9;--category-ink:#7c315e;--category-line:#c68daf}
+body.app-page #daily-board .daily-template-group[data-category]>.daily-template-group-heading{background:var(--category-bg,#f1f7fa);color:var(--category-ink,#254d63);border-left:3px solid var(--category-line,#d7e3eb)}
+body.app-page #daily-board .daily-template-group[data-category] .daily-token:not(.is-chosen){background:var(--category-bg,#f1f7fa);color:var(--category-ink,#254d63);border-color:var(--category-line,#d7e3eb)}
+body.app-page #daily-board .daily-template-group-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;align-items:stretch}
+body.app-page #daily-board .daily-template-group-grid>.daily-token{display:block;min-height:32px;height:32px;padding:4px 6px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+body.app-page #daily-board .daily-template-bar[data-category]:not(.is-worker-overlap):not(.is-conflict){background:var(--category-bg,#fff0cf);color:var(--category-ink,#68470b);border-color:var(--category-line,#c79d51)}
+body.app-page #daily-board .daily-template-bar[data-category]:not(.is-worker-overlap):not(.is-conflict) .daily-bar-handle{background:var(--category-line,#e8c98b75);border-color:var(--category-line,#c79d51)}
+@media(max-width:345px){body.app-page #daily-board .daily-template-group-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* 作業者は青専用、作業・注意は分類色を保持。選択中も背景を変更しない。 */
+body.app-page #daily-board .daily-template-group[data-category] .daily-token.is-chosen{background:var(--category-bg,#fff0cf);color:var(--category-ink,#68470b);border-color:var(--category-line,#c79d51);outline:2px solid var(--category-ink,#68470b);outline-offset:-2px}
+body.app-page #daily-board .daily-worker-group-grid .daily-token[data-category=WORKER]{background:#dceafb;color:#183955;border-color:#90b4da}
+body.app-page #daily-board .daily-worker-group-grid .daily-token.is-chosen{outline:2px solid #1569ab;outline-offset:-2px}
+body.app-page #daily-board .daily-template-bar[data-category]:not(.is-worker-overlap):not(.is-conflict).is-worker-selected{outline-color:var(--category-ink,#68470b)}
+body.app-page #daily-board .daily-legend-production{color:#17685e}
+body.app-page #daily-board .daily-legend-template{color:#674600}
+body.app-page #daily-board .daily-legend-worker{color:#28558e}
+@media print{body.app-page #daily-board .daily-template-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* 備考の全文は印刷時だけ一覧末尾へ表示し、画面上の設備行高は増やさない。 */
+body.app-page #daily-board .daily-print-notes{display:none}
+/* 休日は暦日0:00境界で、8:30起点の稼働日内に入る時間だけ網掛けする。 */
+body.app-page #daily-board .daily-holiday-range{position:absolute;top:0;bottom:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(135deg,#b9c8d13b 0 3px,#fff0 3px 8px)}
+body.app-page #daily-board .daily-plan-holiday-shade{inset:auto;top:0;bottom:0}
+/* 30分補助線と0:00の破線は表示だけ。保存分数は丸めない。 */
+body.app-page #daily-board .daily-hour-cell{background-image:linear-gradient(to right,transparent calc(50% - .5px),#ccdbe4 50%,transparent calc(50% + .5px))}
+body.app-page #daily-board .daily-midnight{position:absolute;left:64.58333%;top:0;bottom:0;z-index:1;border-left:1px dashed #5e7888;pointer-events:none}
+body.app-page #daily-board .daily-hour-head{position:relative}
+body.app-page #daily-board .daily-midnight-head{position:absolute;left:64.58333%;bottom:0;transform:translateX(-50%);font-size:9px;color:#5b7080;background:#fff;padding-inline:2px;pointer-events:none}
+body.app-page #daily-board .daily-plan.is-daily-adjusted{outline:2px dashed #376a85;outline-offset:1px}
+@media print{body.app-page #daily-board .daily-print-notes{display:block;padding:8px 12px;font-size:10px;white-space:normal;overflow-wrap:anywhere}body.app-page #daily-board .daily-print-notes h2{font-size:12px;margin:4px 0}body.app-page #daily-board .daily-print-notes p{margin:3px 0;break-inside:avoid}}
+
+/* 作業表の表示中DOMを印刷する。画面の固定高さ・ｽｸﾛｰﾙ領域を解除して全設備行を出す。 */
+body.app-page #daily-board .daily-print-date{display:none}
+@media print{
+  @page{size:A3 landscape;margin:8mm}
+  html,body.app-page:has(#daily-board){height:auto!important;overflow:visible!important}
+  body.app-page:has(#daily-board)>main{display:block!important;width:auto!important;max-width:none!important;padding:0!important}
+  body.app-page #daily-board,
+  body.app-page #daily-board .daily-content,
+  body.app-page #daily-board .daily-board-panel{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important}
+  body.app-page #daily-board.daily-sidebar-open{padding-right:0!important}
+  /* 印刷物は設備別ｽｹｼﾞｭｰﾙから始め、画面用の「作業表」見出しは出さない。 */
+  body.app-page #daily-board .daily-page-heading{display:none!important}
+  body.app-page #daily-board .daily-table-caption{display:block!important;min-height:0;padding:2mm 0 1mm}
+  body.app-page #daily-board .daily-daynav,
+  body.app-page #daily-board .daily-table-actions,
+  body.app-page #daily-board .daily-sidebar,
+  body.app-page #daily-board .daily-bar-delete{display:none!important}
+  body.app-page #daily-board .daily-print-date{display:block!important;margin:0 0 2mm;font-size:11px;font-weight:650;color:#24465a}
+  body.app-page #daily-board .daily-matrix-scroll{display:block!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important}
+  body.app-page #daily-board #daily-matrix{width:100%!important;min-width:0!important;padding-right:0!important;box-sizing:border-box!important;border-top:1px solid #cbdbe4}
+  body.app-page #daily-board .daily-matrix-head,
+  body.app-page #daily-board .daily-matrix-row{grid-template-columns:105px minmax(0,1fr)!important;width:100%!important;break-inside:avoid;page-break-inside:avoid}
+  body.app-page #daily-board .daily-matrix-head,
+  body.app-page #daily-board .daily-head-machine,
+  body.app-page #daily-board .daily-machine{position:static!important}
+  body.app-page #daily-board .daily-hour-head,
+  body.app-page #daily-board .daily-hour-cells{width:100%!important;grid-template-columns:repeat(24,minmax(0,1fr))!important}
+  body.app-page #daily-board .daily-hour-label{font-size:8px!important;padding:7px 0 4px!important;white-space:nowrap}
+  body.app-page #daily-board .daily-plan-name{font-size:10px!important}
+  body.app-page #daily-board .daily-plan,
+  body.app-page #daily-board .daily-worker-bar,
+  body.app-page #daily-board .daily-template-bar,
+  body.app-page #daily-board .daily-hour-cell,
+  body.app-page #daily-board .daily-holiday-range{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* 作業表は24時間を画面幅へ収める。横ｽｸﾛｰﾙ用の余白も作らない。 */
+@media screen{
+  body.app-page #daily-board .daily-matrix-scroll{overflow-x:hidden}
+  body.app-page #daily-board #daily-matrix{width:100%;min-width:0;padding-right:0;box-sizing:border-box}
+  body.app-page #daily-board .daily-matrix-head,
+  body.app-page #daily-board .daily-matrix-row{grid-template-columns:var(--machine-width) minmax(0,1fr);width:100%}
+  body.app-page #daily-board .daily-hour-head,
+  body.app-page #daily-board .daily-hour-cells{width:100%;grid-template-columns:repeat(24,minmax(0,1fr))}
+  body.app-page #daily-board .daily-hour-label{position:relative;overflow:visible;white-space:nowrap;padding-left:2px;text-align:left}
+  body.app-page #daily-board .daily-hour-label.is-hour-hidden{color:transparent}
+}
+@media screen and (max-width:990px){body.app-page #daily-board .daily-midnight-head{display:none}}

@@ -1,0 +1,210 @@
+@charset "UTF-8";
+/* ==================================================
+   ① 全画面共通：機能別の文字・余白・操作部品
+   ・入力値を最も読みやすくし、項目名・補足は段階的に区別
+   ・既存の配色、DOM ID、画面遷移、印刷ﾚｲｱｳﾄは維持
+   ================================================== */
+.app-page {
+  --ui-title:24px;
+  --ui-heading:18px;
+  --ui-subheading:16px;
+  --ui-value:15px;
+  --ui-action:14px;
+  --ui-label:13px;
+  --ui-table:13px;
+  --ui-note:12px;
+  --ui-gap:10px;
+  --ui-accent:#187f79;
+  --ui-ink:#233b4e;
+  --ui-muted:#52697b;
+  line-height:1.55;
+}
+.app-page.ui-large-text {
+  --ui-title:27px;
+  --ui-heading:20px;
+  --ui-subheading:18px;
+  --ui-value:17px;
+  --ui-action:16px;
+  --ui-label:15px;
+  --ui-table:15px;
+  --ui-note:14px;
+  --ui-gap:12px;
+}
+.app-page>main>h1{font-size:var(--ui-title);line-height:1.35;margin-bottom:14px}
+.app-page>main>h2,.app-page .panel>h2{font-size:var(--ui-heading);line-height:1.5;margin:0 0 12px;color:var(--ui-ink)}
+.app-page .panel h3,.app-page .ui-form-subtitle{font-size:var(--ui-subheading);line-height:1.45;font-weight:700;color:var(--ui-ink)}
+.app-page main>p,.app-page .panel>p,.app-page .work-intro{font-size:var(--ui-label);line-height:1.75}
+.app-page .panel{padding:16px;margin:12px 0}
+.app-page .fields{gap:var(--ui-gap) 14px;margin-bottom:12px}
+.app-page .fields>label,.app-page .toolbar>label,.app-page form label{font-size:var(--ui-label);line-height:1.5;color:#40576b;gap:5px}
+.app-page form label:focus-within{color:#155c66;font-weight:650}
+.app-page main input:not([type=checkbox]):not([type=radio]),
+.app-page main select:not([size]),
+.app-page main textarea,
+.app-page dialog input:not([type=checkbox]):not([type=radio]),
+.app-page dialog select:not([size]),
+.app-page dialog textarea{
+  min-height:40px;height:auto;padding:8px 10px;font-size:var(--ui-value);line-height:1.45;
+  color:var(--ui-ink);background:#fff;border:1px solid #aec3d0;border-radius:6px;
+}
+.app-page input::placeholder,.app-page textarea::placeholder{color:#6f8797;opacity:1}
+.app-page .fields output,.app-page .panel output{min-height:40px;padding:9px 10px;font-size:var(--ui-value);line-height:1.5}
+.app-page main button,.app-page main .button,.app-page dialog button,
+.app-page #planning-workbench button,.app-page #planning-workbench .button{
+  min-height:38px;padding:7px 12px;font-size:var(--ui-action);line-height:1.45;
+  font-weight:550;border-radius:6px;
+}
+.app-page .primary{font-weight:700}
+.app-page .required{font-size:var(--ui-note);font-weight:650;line-height:1.3}
+.app-page .ui-field-caption{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:22px;font-weight:600}
+.app-page .ui-field-caption .required{display:inline-block;padding:1px 5px;background:#fff0eb;color:#b42c27;border-radius:3px}
+.app-page .field-hint,.app-page .holiday-cal-hint,.app-page .help-count,
+.app-page .panel small,.app-page .panel .ui-form-note{font-size:var(--ui-note);line-height:1.65;color:var(--ui-muted)}
+.app-page .toolbar,.app-page .actions,.app-page .board-actions{gap:8px 10px}
+.app-page .toolbar>label{min-width:130px}
+.app-page table{font-size:var(--ui-table);line-height:1.55}
+.app-page th{font-size:var(--ui-note);font-weight:700;padding:9px 10px}
+.app-page td{font-size:var(--ui-table);padding:9px 10px}
+.app-page td.nowrap a,.app-page #board-table button{min-height:32px;padding:4px 8px;font-size:var(--ui-note)}
+.app-page .notice,.app-page .error{font-size:var(--ui-label);line-height:1.65}
+.app-page main summary{font-size:var(--ui-label);line-height:1.55;font-weight:650}
+.app-page main summary:hover{color:#145d65}
+.app-page main a:not(.button){text-underline-offset:2px}
+.app-page .ui-form-note{margin:0 0 12px;padding:7px 10px;background:#f1f7f8;border-left:3px solid #54aa9f;border-radius:4px}
+.app-page .ui-form-subtitle{margin:14px 0 8px}
+.app-page .ui-form-advanced{padding:10px 12px;border:1px solid #d6e3ea;border-radius:8px;background:#f9fcfd;margin:8px 0 12px}
+.app-page .ui-form-advanced>summary{padding:6px 0}
+.app-page .ui-form-advanced>.fields{margin:12px 0 0}
+.app-page .ui-form-advanced[open]>summary{border-bottom:1px solid #dce7ec;padding-bottom:10px}
+.app-page .ui-validation-guide{margin:8px 0;padding:9px 11px;color:#9d322e;background:#fff2ef;border:1px solid #e2bab1;border-radius:6px;font-size:var(--ui-label);font-weight:650}
+.app-page .ui-attempted :is(input,select,textarea):invalid{border-color:#cc5245;box-shadow:0 0 0 2px #cc524522}
+.app-page :is(input,select,textarea):focus-visible,.app-page button:focus-visible,
+.app-page .button:focus-visible,.app-page a:focus-visible,.app-page summary:focus-visible{
+  outline:3px solid #178579;outline-offset:2px;
+}
+.app-page :is(input,select,textarea):disabled{background:#edf2f5;color:#5c7180;cursor:not-allowed}
+/* ==================================================
+   ② 上部ﾅﾋﾞｹﾞｰｼｮﾝ：文字ｻｲｽﾞ切替と現在位置
+   ================================================== */
+.app-page>header .app-brand>strong{font-size:var(--ui-subheading)}
+.app-page>header nav>a{font-size:var(--ui-label);min-height:34px;padding:6px 12px}
+.app-page>header nav>a[aria-current=page]{box-shadow:inset 0 -3px #187f79}
+.app-page .session-user{font-size:var(--ui-note)}
+.app-page .session-tools .ui-text-toggle{
+  font-size:var(--ui-note);min-height:32px;padding:5px 10px;border:1px solid #718e9e;
+  background:#2e4858;color:#fff;font-weight:700;white-space:nowrap;
+}
+.app-page .session-tools .ui-text-toggle:hover{background:#42667b}
+.app-page .session-tools .ui-text-toggle[aria-pressed=true]{background:#d5eee9;color:#164e4e}
+.app-page .help-context>span{font-size:var(--ui-note)}
+/* ==================================================
+   ③ 工程表・ｶﾞﾝﾄ：検索・作業操作・日付・補足
+   ================================================== */
+#planning-workbench{font-size:var(--ui-label)}
+#planning-workbench #board-filter label{font-size:var(--ui-label)}
+#planning-workbench .gantt-view-controls>label,
+#planning-workbench .board-batch-controls label,
+#planning-workbench .auxiliary-buttons label{font-size:var(--ui-label)}
+#planning-workbench .gantt-view-controls select,
+#planning-workbench .gantt-view-controls input[type=date],
+#planning-workbench .board-batch-controls input,
+#planning-workbench .board-batch-controls select{font-size:var(--ui-value);min-height:40px}
+#planning-workbench .gantt-view-controls .gantt-check{font-size:var(--ui-label);min-height:38px}
+#planning-workbench .gantt-kpis,#planning-workbench .gantt-capacity,
+#planning-workbench .board-batch,#planning-workbench .timeline-legend,
+#planning-workbench .legend-symbols{font-size:var(--ui-note);line-height:1.6}
+#planning-workbench .gantt-kpi strong{font-size:var(--ui-subheading)}
+#planning-workbench .board-batch>summary{font-size:var(--ui-label)}
+#planning-workbench .board-batch>summary small,#planning-workbench .board-batch>small,
+#planning-workbench .gantt-capacity>small{font-size:var(--ui-note)}
+#planning-workbench .gantt-day{font-size:var(--ui-note)}
+#planning-workbench .gantt-label,#planning-workbench .gantt-name,
+#planning-workbench .gantt-row.gantt-idle-row .gantt-name{font-size:var(--ui-note)}
+#planning-workbench #board-table td,#planning-workbench #board-table th{line-height:1.55}
+#planning-workbench .gantt-capacity .capacity-table{font-size:var(--ui-table)}
+/* ==================================================
+   ④ 生産計画編集ﾄﾞﾛﾜｰ：入力を優先し、見出しを明確に
+   ================================================== */
+#plan-editor.editor-drawer{font-size:var(--ui-label);line-height:1.5}
+#plan-editor .editor-heading-text h2{font-size:var(--ui-heading)}
+#plan-editor #editor-state{font-size:var(--ui-note)}
+#plan-editor .editor-heading-actions button{min-height:36px;font-size:var(--ui-label)}
+#plan-editor .editor-group h3{font-size:var(--ui-subheading)}
+#plan-editor .editor-step{font-size:var(--ui-note);width:27px;height:27px}
+#plan-editor .editor-group-heading small{font-size:var(--ui-note)}
+#plan-editor .editor-group{padding:12px 13px}
+#plan-editor .editor-field-grid{gap:10px 12px}
+#plan-editor .editor-field{font-size:var(--ui-label);gap:5px;line-height:1.5;color:#425a6b}
+#plan-editor .editor-caption{min-height:19px}
+#plan-editor .editor-required{font-size:var(--ui-label)}
+#plan-editor .editor-field input,#plan-editor .editor-field select,
+#plan-editor .editor-field output,#plan-editor .editor-search-row input{
+  height:40px;min-height:40px;padding:7px 9px;font-size:var(--ui-value);line-height:1.5;
+}
+#plan-editor .editor-field output{height:auto;min-height:40px}
+#plan-editor .master-picker>label{font-size:var(--ui-label)}
+#plan-editor .editor-search-hint,#plan-editor .editor-picker-actions small,
+#plan-editor .editor-shortcuts>span,#plan-editor .editor-section-hint,
+#plan-editor .editor-calculated-heading{font-size:var(--ui-note)}
+#plan-editor .editor-picker-options select{font-size:var(--ui-value);min-height:108px}
+#plan-editor .editor-shortcuts{gap:6px;margin-top:9px}
+#plan-editor .editor-shortcuts button,#plan-editor .editor-picker-actions button{min-height:34px;padding:5px 10px;font-size:var(--ui-label)}
+#plan-editor .editor-advanced>summary{font-size:var(--ui-label)}
+#plan-editor .editor-advanced>summary small{font-size:var(--ui-note)}
+#plan-editor .editor-result{font-size:var(--ui-label);padding:8px 11px}
+#plan-editor .editor-calculate{font-size:var(--ui-label)}
+#plan-editor #editor-save{min-height:42px;font-size:var(--ui-value);padding:8px 18px}
+#plan-editor .editor-extra,#plan-editor .editor-extra>summary,
+#plan-editor #history-panel{font-size:var(--ui-label)}
+#plan-editor .editor-extra-actions button{min-height:34px;font-size:var(--ui-label)}
+#plan-editor .editor-input-guide{
+  display:flex;align-items:center;gap:7px;margin:5px 0 0;
+  font-size:var(--ui-note);line-height:1.45;color:#876125;
+}
+#plan-editor .editor-input-guide.is-ready{color:#1d725f}
+#plan-editor .editor-input-guide::before{content:'•';font-weight:900;font-size:var(--ui-subheading)}
+#plan-editor .editor-field:focus-within .editor-caption{color:#126e72;font-weight:700}
+#plan-editor .editor-field:focus-within :is(input,select){border-color:#16877e;box-shadow:0 0 0 2px #16877e26}
+/* ==================================================
+   ⑤ 月間休日・CSV・各確認ﾀﾞｲｱﾛｸﾞ
+   ================================================== */
+.app-page .holiday-calendar h2{font-size:var(--ui-heading)}
+.app-page .holiday-cal-head p,.app-page .holiday-cal-actions,
+.app-page .holiday-cal-csv p{font-size:var(--ui-label)}
+.app-page .holiday-cal-day strong{font-size:clamp(16px,1.5vw,20px)}
+.app-page .holiday-cal-day small{font-size:var(--ui-note)}
+.app-page .holiday-csv-row label{font-size:var(--ui-label)}
+.app-page .holiday-csv-row button,.app-page .holiday-csv-confirm button{font-size:var(--ui-action);min-height:38px}
+.app-page .holiday-csv-table-wrap table{font-size:var(--ui-table)}
+.app-page .holiday-cal-message{font-size:var(--ui-label)}
+.app-page dialog:not(#plan-editor){font-size:var(--ui-label);line-height:1.65}
+.app-page dialog:not(#plan-editor) h2{font-size:var(--ui-heading)}
+.app-page #help-dialog,.app-page #change-preview{max-width:min(960px,96vw)}
+.app-page .help-guide p,.app-page .help-guide li{font-size:var(--ui-label)}
+.app-page .help-guide details summary{font-size:var(--ui-label)}
+/* ==================================================
+   ⑥ 小画面・ﾀｯﾁ・印刷
+   ================================================== */
+@media(max-width:800px){
+  .app-page>main{padding:12px}
+  .app-page .panel{padding:12px}
+  .app-page>header nav>a{padding:6px 8px}
+  #plan-editor .editor-group{padding:11px}
+}
+@media(max-width:520px){
+  .app-page>main>h1{font-size:var(--ui-heading)}
+  .app-page .session-tools{gap:6px}
+  #plan-editor .editor-heading-actions button{font-size:var(--ui-note)}
+  #plan-editor .editor-footer-row{align-items:stretch}
+  #plan-editor .editor-shortcuts{gap:6px}
+}
+@media(pointer:coarse){
+  .app-page main button,.app-page main .button,.app-page #planning-workbench button,
+  .app-page dialog button,.app-page main input:not([type=checkbox]):not([type=radio]),
+  .app-page main select:not([size]),#plan-editor .editor-field input,
+  #plan-editor .editor-field select,#plan-editor .editor-search-row input{min-height:44px}
+}
+@media print{
+  .app-page,.app-page.ui-large-text{--ui-title:18px;--ui-heading:15px;--ui-subheading:13px;--ui-value:12px;--ui-action:11px;--ui-label:11px;--ui-table:10px;--ui-note:9px}
+  .app-page .ui-form-note,#plan-editor .editor-input-guide{display:none}
+}

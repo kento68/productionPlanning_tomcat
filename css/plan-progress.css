@@ -1,0 +1,50 @@
+/* 生産計画の達成率表示（手配No.入力済みのみ） */
+#planning-workbench .plan-progress{display:inline-flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;max-width:100%;vertical-align:middle;font-variant-numeric:tabular-nums}
+#planning-workbench .plan-progress strong{font-size:11px;line-height:13px;font-weight:750;color:#176b58;white-space:nowrap}
+#planning-workbench .plan-progress-track{display:block;position:relative;width:100%;height:6px;min-width:28px;border-radius:99px;background:#dce8ed;overflow:hidden}
+#planning-workbench .plan-progress-fill{display:block;height:100%;background:#27866c;border-radius:99px}
+#planning-workbench .plan-progress-gantt{margin-top:2px;width:100%;max-width:70px}
+#planning-workbench .plan-progress-gantt strong{font-size:10px;line-height:11px}
+#planning-workbench .gantt-status{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden;line-height:13px;white-space:normal}
+#planning-workbench .plan-progress-table{min-width:82px;width:96px}
+#planning-workbench .plan-progress-table .plan-progress-track{height:7px}
+#planning-workbench .plan-progress-loading strong,#planning-workbench .plan-progress-error strong,#planning-workbench .plan-progress-unavailable strong,#planning-workbench .plan-progress-no-quantity strong{font-size:10px;color:#687b8a;font-weight:500}
+/* お知らせは全体と区分ごとに折りたためる。各見出しは常に見えるよう表示する。 */
+#planning-workbench details.planning-notifications{display:block;margin:7px 0 10px}
+#planning-workbench .planning-notices-heading{cursor:pointer;list-style-position:inside;flex-wrap:wrap;min-height:30px}
+#planning-workbench .planning-notices-heading::marker{color:#476575}
+#planning-workbench .planning-notices-inner{display:grid;gap:7px;padding-top:6px}
+#planning-workbench .planning-notices-actions{display:flex;justify-content:flex-end}
+#planning-workbench .planning-notices-content{gap:7px}
+#planning-workbench .planning-notice-group{border:1px solid #dbe4eb;background:#fff;border-radius:6px;overflow:hidden}
+#planning-workbench .planning-notice-group-title{cursor:pointer;padding:6px 9px;font-size:12px;font-weight:750}
+#planning-workbench .planning-notice-group-critical>.planning-notice-group-title{color:#8e322f;background:#fff2f0}
+#planning-workbench .planning-notice-group-warning>.planning-notice-group-title{color:#805411;background:#fff7e9}
+#planning-workbench .planning-notice-group-info>.planning-notice-group-title{color:#315b8a;background:#edf5ff}
+#planning-workbench .planning-notice-group-list{padding:6px 8px;display:grid;gap:5px;max-height:280px;overflow-y:auto}
+#planning-workbench .planning-notice-group .planning-notice{margin:0}
+#planning-workbench .planning-monitor{margin:8px 0 12px}
+#planning-workbench .planning-monitor>summary{cursor:pointer;font-weight:750}
+#planning-workbench .planning-monitor-inner{display:grid;gap:15px;padding:10px 0 2px}
+#planning-workbench .planning-monitor-sub{padding:10px 13px}
+#planning-workbench .planning-monitor-sub>summary{cursor:pointer;font-weight:700;font-size:13px;margin-bottom:7px}
+#planning-workbench .planning-monitor .insights-top h2,#planning-workbench .planning-monitor .actual-title-row h2{font-size:17px;margin:0}
+#planning-workbench .planning-monitor .insights-kpis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+#planning-workbench .planning-monitor .insights-kpi{padding:10px;min-height:70px}
+#planning-workbench .planning-monitor .actual-kpis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+#planning-workbench .planning-monitor .actual-kpi{padding:9px 12px;min-height:70px}
+#planning-workbench .planning-monitor .actual-kpi strong{font-size:20px}
+#planning-workbench .planning-monitor .insights-grid{gap:10px}
+#planning-workbench .planning-monitor .actual-column{gap:8px}
+#planning-workbench .planning-monitor #insights-alert:empty,#planning-workbench .planning-monitor #actual-alert:empty{display:none}
+@media(max-width:700px){#planning-workbench #planning-notices-summary{font-size:11px;line-height:1.6}#planning-workbench .planning-monitor .insights-grid{grid-template-columns:1fr}#planning-workbench .plan-progress-table{min-width:70px;width:80px}}
+
+/* 折りたたみ時は内容の余白も消去。ｱｲｺﾝ・件数行が縦に伸びないよう固定。 */
+#planning-workbench details.planning-notifications:not([open]){padding-bottom:0!important}
+#planning-workbench details.planning-notifications:not([open]) .planning-notices-inner{display:none!important}
+#planning-workbench .planning-notice-group-title .severity-svg{margin-right:2px}
+
+#planning-workbench .plan-progress-duplicate strong,#planning-workbench .plan-progress-unmatched strong,#planning-workbench .plan-progress-warning{color:#9a550c;font-size:10px;font-weight:700;white-space:normal}
+#planning-workbench .plan-progress-complete small:not(.plan-progress-warning){color:#176b58;font-weight:700;font-size:10px}
+#planning-workbench .plan-progress-not-synced strong,#planning-workbench .plan-progress-no-actual strong{font-size:10px;color:#607687}
+#planning-workbench .plan-progress-error strong{color:#a33122;font-weight:700}

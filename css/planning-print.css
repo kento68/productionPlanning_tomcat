@@ -1,0 +1,33 @@
+/* 工程表・作業表の印刷ﾌﾟﾚﾋﾞｭｰ。画面表示とは独立した読み取り専用ﾚｲｱｳﾄ。 */
+*{box-sizing:border-box}html,body{margin:0;color:#173044;font-family:"Yu Gothic","Meiryo",sans-serif;font-size:11px;background:#edf3f6}
+.print-controls{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#18364a;color:#fff}
+.print-controls strong{font-size:15px}.print-controls span{margin-right:auto;color:#d4e8ee}
+.print-controls button{border:1px solid #a4cbd0;border-radius:5px;background:#fff;color:#173044;padding:7px 14px;cursor:pointer}
+.print-warning{margin:10px 14px;padding:10px;border-left:4px solid #dc8b2e;background:#fff7e9;color:#673e10}
+.print-page{width:calc(100% - 28px);max-width:1500px;margin:14px auto;padding:16px;background:#fff;border:1px solid #c8d6df;box-shadow:0 5px 18px #1c3b4b1c;break-after:page;page-break-after:always}
+.print-page:last-child{break-after:auto;page-break-after:auto}
+.print-heading{display:flex;justify-content:space-between;gap:15px;align-items:end;border-bottom:2px solid #307b84;padding-bottom:7px;margin-bottom:8px}
+.print-heading h1{font-size:18px;margin:0 0 3px}.print-heading p{margin:0;font-size:10px}.print-meta{text-align:right;line-height:1.6;color:#526b79;white-space:nowrap}
+.print-table{border-collapse:collapse;width:100%;table-layout:fixed}.print-table th,.print-table td{border:1px solid #aabdc9;padding:2px 4px;vertical-align:middle}
+.print-table thead{display:table-header-group}.print-table th{background:#e5eff2;text-align:left;font-size:10px}.print-table tbody tr{break-inside:avoid;page-break-inside:avoid}
+.p-machine{width:7%;font-weight:700;overflow-wrap:anywhere}.p-name{width:24%;background:var(--left-color,#fff);overflow-wrap:anywhere}.p-name strong{display:block;font-size:10px}
+.p-name small,.p-state small,.p-time small{display:block;font-size:9px;font-weight:400;line-height:1.15}.p-name strong{line-height:1.2}.p-name small:not(.p-lr-side){display:inline;margin-right:7px}.p-remarks{display:block;line-height:1.2;font-size:9px;white-space:normal;overflow-wrap:anywhere}
+.p-hour-labels{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));margin-top:3px;font-size:6px;font-weight:400;line-height:1;white-space:nowrap}.p-hour-labels span{overflow:visible;text-align:left;transform:translateX(-2px)}
+.p-lr-side{font-weight:600!important;color:#264f68}
+/* 案件の左帯と背景は登録色を使い、印刷時も個別工程との対応を見失わないようにする。 */
+.p-group-row td{background:var(--group-bar-color,#eff5f7);border-left:5px solid var(--group-left-color,#d5e5eb);color:#284f64;font-weight:700;font-size:10px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+/* 印刷でも計画行の背景だけを淡色にし、時刻線と固定色の計画ﾊﾞｰを残す。 */
+.p-state{width:12%;font-size:9px}.p-state .is-late{color:#9e1e1e;font-weight:700}.p-time{position:relative}.p-track{position:relative;height:16px;background-color:color-mix(in srgb,var(--plan-track-color,#fff) 20%,#fff);background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(12.5% - 1px),#e3eaf0 calc(12.5% - 1px),#e3eaf0 12.5%)}
+.p-bar{position:absolute;z-index:2;top:3px;height:10px;min-width:2px;border-radius:2px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.p-midnight{position:absolute;z-index:3;left:64.58333%;top:0;bottom:0;border-left:1px dashed #6d8390;pointer-events:none}
+.p-assignments{display:block;margin-top:3px;line-height:1.25;overflow-wrap:anywhere;color:#385c75}
+.print-empty{text-align:center;color:#657d8b;padding:24px!important}.print-footer{font-size:9px;color:#5f7582;margin-top:7px}
+.print-week .p-name{width:21%}.print-week .p-state{width:10%}.print-week .p-machine{width:7%}
+/* 白黒指定では色に依存せず罫線と文字で計画を識別できるようにする。 */
+.print-mono .p-bar{background:#525f68!important}.print-mono .p-name,.print-mono .p-group-row td,.print-mono .p-track{background-color:#fff!important;color:#111!important}
+.print-excel-table{table-layout:fixed;font-size:8px}.print-excel-table th,.print-excel-table td{padding:3px;overflow-wrap:anywhere;vertical-align:top}
+/* Excel形式の印刷でも、画面表示と同じく設備の切替位置を太い横罫線で示す。 */
+.print-excel-table tbody tr.print-excel-machine-start>td{border-top:3px solid #66899c}
+/* Excel画面で保存した列幅の比率を優先する。列の表示・非表示で固定列番号は変わる。 */
+@media print{html,body{background:#fff}.print-controls,.print-warning{display:none!important}.print-page{width:100%;max-width:none;margin:0;padding:0;border:0;box-shadow:none}.print-table th,.print-table td{padding:2px 3px}.print-heading h1{font-size:16px}.p-name,.print-table th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.p-now{position:absolute;top:0;bottom:0;width:1.5px;background:#1674d1;z-index:3}
+.p-holiday-shade{position:absolute;top:0;bottom:0;z-index:1;background:repeating-linear-gradient(135deg,rgba(95,114,128,.17) 0 2px,transparent 2px 7px)}

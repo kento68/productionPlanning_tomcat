@@ -1,0 +1,26 @@
+/* 要対応と基準比較は折りたたみ、常用操作ﾊﾞｰの高さを増やさない。 */
+#planning-workbench .gantt-review-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 12px}
+#planning-workbench .gantt-review-panel{min-width:0;border:1px solid #d5e2eb;border-radius:6px;background:#f8fbfd;padding:4px 9px}
+#planning-workbench .gantt-review-panel>summary{cursor:pointer;font-size:12px;font-weight:650;line-height:22px}
+#planning-workbench .gantt-review-panel[open]{grid-column:1/-1}
+#planning-workbench .gantt-review-content{max-height:270px;overflow:auto;margin:5px 0}
+#planning-workbench .gantt-review-controls{display:flex;align-items:end;gap:9px;flex-wrap:wrap;font-size:12px}
+#planning-workbench .gantt-review-controls label{display:grid;gap:3px;font-size:12px}
+#planning-workbench .gantt-review-controls select{min-width:220px;max-width:min(480px,80vw);min-height:32px}
+#planning-workbench .gantt-review-controls .gantt-check{display:flex;align-items:center;gap:5px}
+#planning-workbench .gantt-review-note{font-size:11px;color:#617480;margin:4px 0}
+#planning-workbench .gantt-review-table{width:100%;font-size:11px;border-collapse:collapse;white-space:normal}
+#planning-workbench .gantt-review-table th,#planning-workbench .gantt-review-table td{border-bottom:1px solid #e3ebef;padding:6px 8px;text-align:left}
+#planning-workbench .gantt-review-table th{position:sticky;top:0;background:#eaf2f6}
+#planning-workbench .gantt-review-table td a{white-space:nowrap;font-weight:600}
+#planning-workbench .gantt-review-table td span{margin-right:9px}
+#planning-workbench .gantt-review-summary{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;margin:5px 0}
+/* 手配番号ごとのｸﾞﾙｰﾌﾟ名も固定左列と同じ幅にし、日付軸とのずれを防ぐ。 */
+#planning-workbench .gantt-group-row{display:flex;position:relative;align-items:stretch;height:30px;min-width:max-content;background:#eaf4f5;border-block:1px solid #b9d5db}
+#planning-workbench .gantt-group-label{position:sticky;left:0;z-index:7;box-sizing:border-box;flex:0 0 360px;width:360px;background:#d9e9ed;border-right:1px solid #b9d5db;padding:6px 14px;font-size:12px;font-weight:700;color:#285766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#planning-workbench .gantt-group-track{flex-shrink:0;background:repeating-linear-gradient(90deg,#eaf4f5 0 87px,#d9ebed 87px 88px)}
+/* 基準の帯は細い破線。通常の計画ﾊﾞｰと区別し、ﾎﾟｲﾝﾀ操作をすべて透過させる。 */
+#planning-workbench .gantt-baseline-ghost{position:absolute;top:2px;height:7px;border-top:2px dashed #564a90;border-bottom:1px dashed #564a90;background:#8b7bc43b;color:#3c326b;font-size:9px;line-height:6px;z-index:1;pointer-events:none;white-space:nowrap;overflow:hidden}
+@media(max-width:800px){#planning-workbench .gantt-group-label{flex-basis:250px;width:250px;padding:6px 8px}}
+@media(max-width:540px){#planning-workbench .gantt-review-tools{grid-template-columns:1fr;margin:6px 8px}#planning-workbench .gantt-review-table{font-size:11px}}
+@media print{#planning-workbench .gantt-review-tools{display:none}#planning-workbench .gantt-baseline-ghost{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

@@ -1,0 +1,297 @@
+@charset "UTF-8";
+/* ==================================================
+   ① 月間休日ｶﾚﾝﾀﾞｰ：ﾍﾟｰｼﾞの横幅を最大限に使う
+   ・旧 max-width:1060px を撤廃し、広い画面も7列均等に表示
+   ・休日のﾜﾝﾀｯﾁ編集と既存IDは変更しない
+   ================================================== */
+.app-page:has(#holiday-calendar)>main {max-width:none;width:100%}
+.app-page main .holiday-calendar{
+  width:100%;max-width:none;margin:12px 0 18px;padding:18px 20px;
+  border:1px solid #d6e1e8;border-radius:12px;background:#fff;min-width:0;
+}
+.holiday-cal-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px}
+.holiday-cal-head h2{margin:0 0 3px;font-size:18px;line-height:1.4;color:#203a4f}
+.holiday-cal-head p{margin:0;color:#627687;font-size:13px;line-height:1.5}
+.holiday-cal-highlight{font-weight:750;color:#1469ad}
+.holiday-cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.holiday-cal-nav strong{min-width:126px;text-align:center;font-size:18px;color:#223b52;white-space:nowrap}
+.holiday-cal-nav button,.holiday-cal-actions button{min-height:38px;border-radius:6px;padding:6px 12px}
+/* ==================================================
+   ② 休日のｸｲｯｸ操作とCSV開閉：幅に合わせて自動折返し
+   ・CSVはdetailsのﾈｲﾃｨﾌﾞ開閉を利用し、初期状態は閉じる
+   ・開いたときだけ画面幅いっぱいに操作ﾊﾟﾈﾙを表示
+   ================================================== */
+.holiday-cal-tools{
+  display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:9px;
+  padding:13px 0 12px;margin:0 0 9px;border-bottom:1px solid #e2eaf0;
+}
+.holiday-cal-actions{display:flex;flex:1 1 690px;gap:7px;align-items:center;flex-wrap:wrap;padding:0;margin:0;border:0;min-width:0}
+.holiday-cal-actions button{background:#e6f3f7;border:1px solid #b1d7e5;color:#205770}
+.holiday-cal-actions button:hover:not(:disabled){background:#d6ebf6}
+.holiday-cal-actions .holiday-cal-clear{background:#fff5ef;border:1px solid #edc9b8;color:#8c4b2d}
+.holiday-cal-actions button:last-child{margin-left:auto}
+.holiday-cal-readonly{font-size:13px;color:#5d7180}
+.holiday-cal-csv{flex:0 1 auto;margin:0;min-width:0;border:1px solid #b6cfdc;border-radius:7px;background:#f8fbfd}
+.holiday-cal-csv>summary{
+  display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;
+  min-height:38px;padding:8px 13px;font-size:13px;font-weight:700;
+  color:#205a76;white-space:nowrap;border-radius:7px;
+}
+.holiday-cal-csv>summary::-webkit-details-marker{display:none}
+.holiday-cal-csv>summary::before{content:'▸';font-size:15px;color:#367e95;line-height:1}
+.holiday-cal-csv[open]>summary::before{content:'▾'}
+.holiday-cal-csv>summary:hover{background:#e6f3f8}
+.holiday-cal-csv>summary:focus-visible{outline:3px solid #178579;outline-offset:2px}
+.holiday-csv-summary-action{font-weight:500;font-size:12px;color:#557d8b}
+.holiday-csv-summary-action::after{content:'開く'}
+.holiday-cal-csv[open] .holiday-csv-summary-action::after{content:'閉じる'}
+.holiday-cal-csv[open]{flex:1 0 100%;order:2;background:#f5f9fc;border-color:#c7dbe7}
+.holiday-cal-csv[open]>summary{border-radius:7px 7px 0 0;border-bottom:1px solid #dce7ef;background:#eaf4f8}
+.holiday-csv-content{padding:14px 16px 13px}
+.holiday-csv-intro{font-size:13px;line-height:1.65;color:#405a6c;margin:0 0 12px}
+.holiday-csv-intro code{font-size:12px;background:#e9f0f5;padding:2px 5px;border-radius:4px}
+.holiday-csv-columns{display:grid;grid-template-columns:minmax(250px,.82fr) minmax(430px,1.5fr);gap:12px;align-items:stretch}
+.holiday-csv-step-panel{min-width:0;padding:13px 15px;border:1px solid #d9e5ed;border-radius:7px;background:#fff}
+.holiday-csv-step-panel h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px;line-height:1.4;color:#244863}
+.holiday-csv-step-number{display:inline-flex;justify-content:center;align-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:#e3f1f6;color:#28647d;font-size:13px}
+.holiday-csv-step-panel p{font-size:12px;line-height:1.65;color:#526c7e;margin:0 0 11px}
+.holiday-csv-row{display:flex;flex-wrap:wrap;align-items:end;gap:9px}
+.holiday-csv-row label{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:13px;color:#405a6c}
+.holiday-csv-row label:first-child{flex:1.4 1 240px}
+.holiday-csv-row input[type=file]{width:100%;max-width:100%;min-height:40px;border:1px solid #bbd0df;border-radius:5px;padding:5px;background:#fff}
+.holiday-csv-row select{width:100%;min-height:40px;border:1px solid #bbd0df;border-radius:5px;padding:5px;background:#fff}
+.holiday-csv-row button,.holiday-csv-confirm button,.holiday-csv-step-panel>button{min-height:40px;padding:7px 13px;border:1px solid #8baebf;border-radius:6px;background:#e4f3f7;color:#194f6c;cursor:pointer;white-space:normal}
+.holiday-csv-row button:hover:not(:disabled),.holiday-csv-confirm button:hover:not(:disabled),.holiday-csv-step-panel>button:hover:not(:disabled){background:#cbe9f3}
+.holiday-csv-feedback{margin:12px 0 0;padding:8px 10px;background:#eaf5f0;border-left:3px solid #358971;border-radius:4px;color:#27634f;font-size:13px;line-height:1.6}
+.holiday-csv-feedback.is-error{background:#fff0ee;border-color:#b63b3b;color:#992c28}
+.holiday-csv-preview{background:#fff;border:1px solid #c6dceb;border-radius:7px;padding:12px;margin-top:13px;max-width:100%}
+.holiday-csv-preview p{font-size:13px;color:#355670;line-height:1.6;margin:0 0 8px}
+.holiday-csv-table-wrap{max-height:260px;overflow:auto}
+.holiday-csv-table-wrap table{width:100%;border-collapse:collapse;font-size:13px}
+.holiday-csv-table-wrap th,.holiday-csv-table-wrap td{padding:7px 9px;border-bottom:1px solid #e2e9ef;text-align:left}
+.holiday-csv-confirm{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.holiday-csv-confirm .primary{background:#2168a0;color:#fff;border-color:#2168a0}
+.holiday-csv-confirm button:disabled{opacity:.55;cursor:not-allowed}
+.holiday-cal-hint{font-size:12px;color:#637a8a;line-height:1.7}
+.holiday-csv-content>.holiday-cal-hint{margin:12px 0 0}
+/* ==================================================
+   ③ 凡例・月間ｶﾚﾝﾀﾞｰ：広い画面で列間を揃える
+   ================================================== */
+.holiday-cal-legend{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px;padding:5px 0 12px;color:#536b7b;font-size:13px}
+.holiday-cal-legend>span{display:inline-flex;align-items:center;gap:7px}
+.holiday-cal-legend>span:last-child{margin-left:auto;font-weight:700}
+.holiday-cal-key{display:inline-block;width:15px;height:15px;border-radius:3px;border:1px solid #c4d1da;background:#fff}
+.holiday-cal-key.is-active{background:#d7e6fa;border-color:#7ea7db}
+/* 日勤・夜勤は勤務帯を左右で表し、任意停止は0～24時の位置を下線で示す。 */
+.holiday-cal-key.is-day-stop{background:linear-gradient(90deg,#dcecfb 50%,#fff 50%)}
+.holiday-cal-key.is-night-stop{background:linear-gradient(90deg,#fff 50%,#dcecfb 50%)}
+.holiday-cal-key.is-custom-stop{background:linear-gradient(to bottom,#fff 0 70%,#20887c 70% 100%)}
+.holiday-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:28px;grid-auto-rows:66px;gap:6px;min-width:0}
+.holiday-cal-weekday{text-align:center;font-size:13px;color:#607387;padding:7px 0;font-weight:700}
+.holiday-cal-weekday:nth-child(7n){color:#b14949}.holiday-cal-weekday:nth-child(7n-1){color:#3672ab}
+/* 先頭週の空白ﾏｽも日付ﾏｽと同じ高さにし、月初の曜日で週の高さが変わらないようにする。 */
+.holiday-cal-pad{min-height:0;height:100%;background:#f7fafc;border-radius:6px}
+.holiday-cal-day{box-sizing:border-box;min-width:0;min-height:0;height:100%;border:1px solid #d9e3ec;border-radius:7px;background:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:2px;padding:6px 10px;text-align:left;cursor:pointer;transition:background-color .12s,border-color .12s;position:relative;color:#314b61}
+.holiday-cal-day strong{font-size:20px;font-variant-numeric:tabular-nums}
+.holiday-cal-day small{font-size:12px;color:#728696}
+.holiday-cal-day.is-weekend:not(.is-holiday){background:#f0f4f8}
+.holiday-cal-day.is-holiday{background:#d7e6fa;border-color:#86abdc;color:#164b84}
+.holiday-cal-day.is-holiday small{font-weight:700;color:#164b84}
+.holiday-cal-day.is-today{outline:2px solid #1789b5;outline-offset:-3px}
+.holiday-cal-day:hover:not(:disabled){background:#bfe1f3;border-color:#1877af}
+.holiday-cal-day:focus-visible{outline:3px solid #105f94;outline-offset:1px}
+.holiday-cal-day:disabled{cursor:default;opacity:.94}
+/* 部分停止は終日休日より淡く表示し、稼働する半分を塗り潰さない。 */
+.holiday-cal-day.is-weekend{--holiday-cal-base:#f0f4f8}
+.holiday-cal-day.is-partial.has-day-stop:not(.has-night-stop){background:linear-gradient(90deg,#dcecfb 0 50%,var(--holiday-cal-base,#fff) 50% 100%)}
+.holiday-cal-day.is-partial.has-night-stop:not(.has-day-stop){background:linear-gradient(90deg,var(--holiday-cal-base,#fff) 0 50%,#dcecfb 50% 100%)}
+.holiday-cal-day.is-partial.has-day-stop.has-night-stop{background:#dcecfb}
+.holiday-cal-day.is-partial small{color:#235c80;font-weight:700}
+.holiday-cal-day.has-custom-stop{border-left:3px solid #20887c}
+.holiday-cal-day.has-custom-stop small{margin-bottom:6px}
+.holiday-cal-custom-track{position:absolute;left:8px;right:8px;bottom:5px;height:4px;border-radius:2px;background:#d6e3e3;pointer-events:none}
+.holiday-cal-custom-segment{position:absolute;top:0;height:100%;border-radius:2px;background:#20887c}
+.holiday-cal-custom-track.continues-next-day::after{content:'›';position:absolute;right:-6px;top:-7px;color:#146b62;font-size:15px;font-weight:700}
+.holiday-cal-message{min-height:1.8em;margin:10px 0 0;font-size:13px;font-weight:700;color:#26655c}
+.holiday-cal-message.is-error{color:#ad2929}
+/* ==================================================
+   ④ 画面幅に応じた調整・印刷
+   ================================================== */
+@media(max-width:1100px){.holiday-csv-columns{grid-template-columns:minmax(0,1fr)}.holiday-cal-actions{flex-basis:580px}}
+@media(max-width:760px){
+  .app-page main .holiday-calendar{padding:14px 12px}
+  .holiday-cal-head{align-items:flex-start}
+  .holiday-cal-nav{width:100%;justify-content:space-between}
+  .holiday-cal-nav strong{min-width:110px}
+  .holiday-cal-actions{flex-basis:100%;gap:6px}
+  .holiday-cal-actions button:last-child{margin-left:0}
+  .holiday-cal-csv:not([open]){flex-basis:100%}
+  .holiday-cal-csv:not([open])>summary{justify-content:space-between}
+  .holiday-cal-grid{gap:4px}
+  .holiday-cal-grid{grid-auto-rows:60px}
+  .holiday-cal-day{padding:5px 7px}
+  .holiday-cal-day strong{font-size:18px}
+  .holiday-cal-day small{font-size:11px}
+  .holiday-cal-legend>span:last-child{margin-left:0}
+}
+@media(max-width:480px){
+  .holiday-cal-head h2{font-size:17px}
+  .holiday-cal-nav{gap:5px}
+  .holiday-cal-nav strong{order:-1;flex:1 0 100%;text-align:center}
+  .holiday-cal-nav button{flex:1 1 auto;padding:5px 7px}
+  .holiday-cal-actions button{font-size:12px;flex:1 1 calc(50% - 6px)}
+  .holiday-cal-csv>summary{white-space:normal}
+  .holiday-csv-content{padding:10px}
+  .holiday-csv-step-panel{padding:10px}
+  .holiday-csv-row label,.holiday-csv-row label:first-child{flex:1 1 100%}
+  .holiday-csv-row button{width:100%}
+  .holiday-csv-table-wrap table{min-width:450px}
+  .holiday-cal-grid{gap:3px}
+  .holiday-cal-grid{grid-auto-rows:54px}
+  .holiday-cal-day{padding:4px}
+  .holiday-cal-day strong{font-size:16px}
+  .holiday-cal-day small{font-size:10px}
+}
+@media print{
+  .holiday-cal-nav,.holiday-cal-tools{display:none!important}
+  .holiday-cal-day{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* 休日変更後の影響確認は閉じた状態で保ち、ｶﾚﾝﾀﾞｰの主操作を優先する。 */
+.holiday-impact-panel { margin-top: 12px; border: 1px solid var(--line, #d7e1e6); border-radius: 8px; padding: 10px; }
+.holiday-impact-panel summary { font-weight: 700; cursor: pointer; }
+.holiday-impact-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.holiday-impact-result { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 7px 0; border-top: 1px solid var(--line, #d7e1e6); }
+
+/* 2026-11-22: 休日ｶﾚﾝﾀﾞｰの不要な説明をなくし月切替を中央揃え。 */
+body.app-page #holiday-calendar .holiday-cal-head{justify-content:center;align-items:center;gap:0;margin:0 0 6px;min-height:32px}
+body.app-page #holiday-calendar .holiday-cal-nav{width:auto;justify-content:center;gap:6px;flex-wrap:nowrap}
+body.app-page #holiday-calendar .holiday-cal-nav strong{min-width:115px;text-align:center;flex:none;order:0}
+body.app-page #holiday-calendar .holiday-cal-nav button{min-height:32px;padding:4px 9px}
+@media(max-width:480px){body.app-page #holiday-calendar .holiday-cal-nav{gap:5px;width:auto}body.app-page #holiday-calendar .holiday-cal-nav strong{min-width:104px;order:0;flex:none}body.app-page #holiday-calendar .holiday-cal-nav button{flex:none;padding:4px 7px}}
+
+/* 休日の操作列：PCでは左の一括操作・中央の月切替・右の管理を1行へ。 */
+body.app-page #holiday-calendar .holiday-cal-tools-unified {
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:7px 12px;margin:0 0 10px;padding:0 0 10px;
+  border-bottom:1px solid #e2eaf0;min-width:0;
+}
+body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-cal-actions {
+  grid-column:1;grid-row:1;display:flex;flex:none;flex-wrap:nowrap;
+  align-items:center;gap:5px;min-width:0;
+}
+body.app-page #holiday-calendar .holiday-cal-tools-unified .holiday-cal-actions button{
+  min-height:32px;white-space:nowrap;padding:4px 8px;font-size:var(--ui-action);
+}
+body.app-page #holiday-calendar .holiday-cal-tools-unified .holiday-cal-actions button:last-child{margin-left:0}
+body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-cal-head {
+  grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;
+  min-height:32px;margin:0;padding:0;
+}
+body.app-page #holiday-calendar .holiday-cal-tools-unified .holiday-cal-nav{gap:6px;flex-wrap:nowrap}
+body.app-page #holiday-calendar .holiday-cal-tools-unified .holiday-cal-nav button{min-height:32px}
+body.app-page #holiday-calendar .holiday-cal-right {
+  grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:flex-end;
+  gap:6px;min-width:0;
+}
+body.app-page #holiday-calendar .holiday-cal-right > .holiday-cal-clear{
+  margin:0;flex:none;white-space:nowrap;min-height:32px;
+  padding:4px 8px;font-size:var(--ui-action);border-radius:6px;
+  background:#fff5ef;border:1px solid #edc9b8;color:#8c4b2d;
+}
+body.app-page #holiday-calendar .holiday-cal-right > .holiday-cal-csv{flex:none;margin:0}
+body.app-page #holiday-calendar .holiday-cal-right > .holiday-cal-csv > summary{
+  min-height:32px;padding:5px 9px;font-size:var(--ui-action);
+}
+/* CSVを開いても右側の操作ﾎﾞﾀﾝは移動させず、内容だけを横幅全体の次段に展開。 */
+body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-csv-expanded-content{
+  display:none;grid-column:1/-1;grid-row:2;min-width:0;
+  border:1px solid #c7dbe7;border-radius:7px;background:#f5f9fc;
+}
+body.app-page #holiday-calendar .holiday-cal-tools-unified:has(#holiday-csv-panel[open]) > .holiday-csv-expanded-content{
+  display:block;
+}
+body.app-page #holiday-calendar .holiday-cal-right > .holiday-cal-csv[open]{flex:none;order:initial}
+body.app-page #holiday-calendar .holiday-cal-right > .holiday-cal-csv[open] > summary{
+  border-bottom:0;border-radius:7px;
+}
+@media(max-width:1220px){
+  body.app-page #holiday-calendar .holiday-cal-tools-unified{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-cal-head{grid-row:1;grid-column:1/-1}
+  body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-cal-actions{grid-row:2;grid-column:1;flex-wrap:wrap}
+  body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-cal-right{grid-row:2;grid-column:2}
+  body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-csv-expanded-content{grid-row:3}
+}
+@media(max-width:720px){
+  body.app-page #holiday-calendar .holiday-cal-tools-unified{grid-template-columns:minmax(0,1fr)}
+  body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-cal-head{grid-column:1;grid-row:1}
+  body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-cal-actions{grid-column:1;grid-row:2;justify-content:center}
+  body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-cal-right{grid-column:1;grid-row:3;justify-content:flex-end;flex-wrap:wrap}
+  body.app-page #holiday-calendar .holiday-cal-tools-unified > .holiday-csv-expanded-content{grid-column:1;grid-row:4}
+}
+
+/* 休日画面：年月・説明・一括操作も共通文字階層へ。 */
+body.app-page #holiday-calendar .holiday-cal-nav strong{font-size:var(--ui-subheading)}
+body.app-page #holiday-calendar .holiday-cal-tools-unified .holiday-cal-nav button,
+body.app-page #holiday-calendar .holiday-cal-tools-unified .holiday-cal-actions button,
+body.app-page #holiday-calendar .holiday-cal-right>.holiday-cal-clear,
+body.app-page #holiday-calendar .holiday-cal-right>.holiday-cal-csv>summary{font-size:var(--ui-action)}
+body.app-page #holiday-calendar .holiday-cal-legend,
+body.app-page #holiday-calendar .holiday-cal-hint,
+body.app-page #holiday-calendar .holiday-csv-step-panel p{font-size:var(--ui-note)}
+body.app-page #holiday-calendar .holiday-cal-weekday,
+body.app-page #holiday-calendar .holiday-cal-message,
+body.app-page #holiday-calendar .holiday-csv-row label{font-size:var(--ui-label)}
+body.app-page #holiday-calendar .holiday-csv-step-panel h3{font-size:var(--ui-subheading)}
+/* 拡大文字の際は狭い幅に押し込まず、折返しに任せる。 */
+@media(max-width:1480px){
+  body.app-page.ui-large-text #holiday-calendar .holiday-cal-tools-unified{grid-template-columns:minmax(0,1fr) auto}
+  body.app-page.ui-large-text #holiday-calendar .holiday-cal-tools-unified>.holiday-cal-head{grid-column:1/-1;grid-row:1}
+  body.app-page.ui-large-text #holiday-calendar .holiday-cal-tools-unified>.holiday-cal-actions{grid-column:1;grid-row:2;flex-wrap:wrap}
+  body.app-page.ui-large-text #holiday-calendar .holiday-cal-right{grid-column:2;grid-row:2}
+  body.app-page.ui-large-text #holiday-calendar .holiday-csv-expanded-content{grid-column:1/-1;grid-row:3}
+}
+
+/* CSVの出力・取込：説明と入力を上段、実行ﾎﾞﾀﾝを下段に分離。 */
+body.app-page #holiday-calendar .holiday-csv-expanded-content > *{max-width:1240px;margin-left:auto;margin-right:auto}
+body.app-page #holiday-calendar .holiday-csv-columns{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:12px;align-items:stretch}
+body.app-page #holiday-calendar .holiday-csv-step-panel{display:flex;flex-direction:column;gap:8px;padding:14px;min-width:0}
+body.app-page #holiday-calendar .holiday-csv-step-panel h3,
+body.app-page #holiday-calendar .holiday-csv-step-panel p{margin:0}
+body.app-page #holiday-calendar .holiday-csv-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;align-items:end}
+body.app-page #holiday-calendar .holiday-csv-row label{min-width:0;gap:5px}
+body.app-page #holiday-calendar .holiday-csv-row input[type=file],
+body.app-page #holiday-calendar .holiday-csv-row select{width:100%;min-width:0;max-width:100%;height:40px;min-height:40px;margin:0;padding:6px 8px;box-sizing:border-box;font:inherit}
+body.app-page #holiday-calendar .holiday-csv-row input[type=file]::file-selector-button{font:inherit;color:#34576b;background:#edf4f8;border:1px solid #b8cedb;border-radius:4px;padding:3px 8px;margin-right:8px;cursor:pointer}
+body.app-page #holiday-calendar .holiday-csv-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid #e2eaf0}
+body.app-page #holiday-calendar .holiday-csv-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;width:240px;min-width:0;max-width:100%;padding:7px 14px;margin:0;border-radius:6px;font-size:var(--ui-action);font-weight:600;white-space:normal}
+body.app-page #holiday-calendar .holiday-csv-actions svg{width:16px;height:16px;flex:none}
+body.app-page #holiday-calendar #holiday-csv-export{background:#edf4f8;color:#28566e;border:1px solid #aac5d4}
+body.app-page #holiday-calendar #holiday-csv-export:hover:not(:disabled){background:#dcebf3}
+body.app-page #holiday-calendar #holiday-csv-preview{background:#177f77;color:#fff;border:1px solid #177f77}
+body.app-page #holiday-calendar #holiday-csv-preview:hover:not(:disabled){background:#126c65}
+body.app-page #holiday-calendar .holiday-csv-actions button:disabled{opacity:.55;cursor:not-allowed}
+body.app-page #holiday-calendar .holiday-csv-confirm button{min-height:40px;min-width:140px;margin:0}
+@media(max-width:1000px){body.app-page #holiday-calendar .holiday-csv-columns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body.app-page #holiday-calendar .holiday-csv-row{grid-template-columns:minmax(0,1fr)}body.app-page #holiday-calendar .holiday-csv-actions button{width:100%;min-width:0}body.app-page #holiday-calendar .holiday-csv-confirm button{flex:1 1 140px}}
+
+/* 日付ﾏｽと連続期間の設定を同じﾀﾞｲｱﾛｸﾞで扱い、対象日と停止時間を見分けやすくする。 */
+.holiday-day-editor{box-sizing:border-box;width:min(540px,calc(100vw - 24px));max-width:none;max-height:min(88vh,720px);padding:18px 20px;border:1px solid #aec7d4;border-radius:10px;background:#fff;box-shadow:0 18px 50px #17384a38;overflow-y:auto;color:#28475b}
+.holiday-day-editor::backdrop{background:#18374980}
+.holiday-day-editor form{display:grid;gap:11px;margin:0}
+.holiday-day-editor h2{margin:0 0 2px;padding-bottom:10px;border-bottom:1px solid #dce8ee;font-size:18px;color:#1e4057}
+.holiday-day-editor label{display:grid;gap:5px;margin:0;font-size:13px;font-weight:650}
+.holiday-day-editor label>input:not([type=checkbox]),.holiday-day-editor label>select{box-sizing:border-box;width:100%;min-height:38px;margin:0;padding:5px 8px}
+.holiday-range-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:10px;border:1px solid #c6dce5;border-radius:7px;background:#f3f9fb}
+.holiday-range-fields p{grid-column:1/-1;margin:0;color:#567184;font-size:12px;line-height:1.45}
+.holiday-stop-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.holiday-stop-presets button{min-width:0;min-height:36px;padding:6px 7px;border:1px solid #afc9d6;border-radius:5px;background:#f5fafc;color:#28536c;font-size:12px;font-weight:650;cursor:pointer}
+.holiday-stop-presets button[aria-pressed=true]{border-color:#16857f;background:#e1f3ef;color:#105f5a;box-shadow:inset 0 0 0 1px #16857f}
+.holiday-day-editor #holiday-partial-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:10px;border:1px solid #cbdfe8;border-radius:7px;background:#f8fbfd}
+.holiday-day-editor #holiday-partial-fields label:has(#holiday-custom-time),.holiday-day-editor #holiday-partial-fields p{grid-column:1/-1}
+.holiday-day-editor #holiday-partial-fields label:has(input[type=checkbox]){display:flex;align-items:center;gap:7px}
+.holiday-day-editor #holiday-partial-fields p,.holiday-day-editor form>p{margin:0;color:#5a7384;font-size:12px;line-height:1.5}
+.holiday-day-editor .holiday-day-error{padding:8px 10px;border-left:3px solid #b82f2f;background:#fff0ee;color:#9d2525!important;font-weight:700}
+.holiday-day-editor .actions{display:flex;justify-content:flex-end;gap:8px;margin:2px 0 0}
+.holiday-day-editor #holiday-range-fields[hidden],.holiday-day-editor #holiday-partial-fields[hidden],.holiday-day-editor #holiday-day-error[hidden]{display:none!important}
+@media(max-width:560px){.holiday-day-editor{padding:14px}.holiday-range-fields,.holiday-day-editor #holiday-partial-fields{grid-template-columns:minmax(0,1fr)}.holiday-stop-presets{gap:4px}.holiday-stop-presets button{padding:5px 3px;font-size:11px}}

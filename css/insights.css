@@ -1,0 +1,40 @@
+/* 生産状況画面：数値の視認性を優先し、ほかのﾌｫｰﾑやｶﾞﾝﾄには影響させない。 */
+/* 共通ﾚｲｱｳﾄの最大幅（1920px）だけをこの画面で解除する。
+   理由：大型ﾓﾆﾀｰで左右に余白が残らないようにし、工程表と同じ全幅表示にするため。 */
+body.app-page:has(#planning-insights)>main{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:10px clamp(12px, 1.2vw, 24px) 20px;
+}
+/* KPI・遅延/完了候補・ﾀｲﾑﾗｲﾝを親要素の横幅に追従させる。 */
+.insights-screen{display:grid;gap:16px;width:100%;max-width:none;min-width:0;margin:0}
+
+.insights-top,.insights-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.insights-top h1{font-size:24px;margin:0 0 6px}
+.insights-top p{margin:0;color:#5c6f78;font-size:13px}
+.insights-actions{display:flex;gap:8px}
+.insights-screen .panel{padding:18px;border-radius:10px}
+.insights-screen h2{font-size:17px;margin:0 0 12px}
+.insights-kpis{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:12px}
+.insights-kpi{padding:16px;border:1px solid #dce5e9;background:#f7fafb;border-radius:10px;text-decoration:none;display:grid;gap:8px}
+.insights-kpi span{font-size:13px;color:#4e6674}
+.insights-kpi strong{font-size:26px;color:#164f63;font-variant-numeric:tabular-nums}
+.insights-kpi:hover,.insights-kpi:focus-visible{border-color:#0f8479;background:#edf9f6}
+.insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.insights-entry{padding:10px 0;border-bottom:1px solid #e7ecef;display:grid;gap:5px}
+.insights-entry a:first-child{font-size:14px;font-weight:650}
+.insights-entry small{font-size:12px;color:#596f7a}
+.insights-propose{width:max-content;min-height:32px;padding:5px 10px;font-size:12px}
+.insights-empty{color:#71808c;font-size:13px}
+.insights-events{max-height:470px;overflow-y:auto}
+.insights-event{padding:12px 2px;border-bottom:1px solid #e6eef2}
+.insights-event-heading{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.insights-event-heading a{font-weight:bold;font-size:14px}
+.insights-event-heading span{color:#5d7180;font-size:12px}
+.insights-event p{font-size:12px;color:#425a69;margin:5px 0}
+.insights-heading label{font-size:12px;display:flex;gap:6px;align-items:center}
+#insights-history-search{min-height:34px;width:min(300px,70vw);font-size:13px}
+#insights-alert{font-size:12px;color:#526b7b;margin:0}
+@media(max-width:1000px){.insights-kpis{grid-template-columns:repeat(3,minmax(120px,1fr))}}
+@media(max-width:700px){.insights-kpis{grid-template-columns:repeat(2,minmax(120px,1fr))}.insights-grid{grid-template-columns:1fr}}

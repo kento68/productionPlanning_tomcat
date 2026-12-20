@@ -1,0 +1,111 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- DBのfactory_holidaysを直接更新する月間ｶﾚﾝﾀﾞｰ。閲覧はﾛｸﾞｲﾝ済全員、変更は管理者のみ。 --%>
+<section id="holiday-calendar" class="panel holiday-calendar" data-csrf="<%=h(session.getAttribute("csrf"))%>" data-can-edit="<%=login.admin()%>">
+  <%-- ==================================================
+       ② 休日の一括操作・CSV設定
+       ・日常操作を優先してﾎﾞﾀﾝを上に配置
+       ・CSVは通常閉じた状態とし、summaryを1回押すと開閉する
+       ・取込・確定のDOM IDを変えず既存JSと通信処理を維持
+       ================================================== --%>
+  <div class="holiday-cal-tools holiday-cal-tools-unified">
+    <div class="holiday-cal-actions" aria-label="休日の一括設定">
+      <% if(login.admin()){ %>
+      <button type="button" id="holiday-all-weekend">この月の土日を休日に</button>
+      <button type="button" id="holiday-only-sat">土曜日を休日に</button>
+      <button type="button" id="holiday-only-sun">日曜日を休日に</button>
+      <button type="button" id="holiday-range-open">期間を指定して設定</button>
+      
+      <% }else{ %><span class="holiday-cal-readonly">閲覧専用です。休日の変更は管理者が行えます。</span><% } %>
+    </div>
+    <div class="holiday-cal-head"><div class="holiday-cal-nav"><button type="button" id="holiday-prev" aria-label="前の月">‹ 前月</button>
+    <strong id="holiday-month-title" aria-live="polite">読み込み中</strong>
+    <button type="button" id="holiday-next" aria-label="次の月">翌月 ›</button>
+</div></div>
+    <div class="holiday-cal-right">
+      <% if(login.admin()){ %><button type="button" id="holiday-clear" class="holiday-cal-clear">この月の登録休日を解除</button><% } %>
+    <% if(login.admin()){ %>
+    <details class="holiday-cal-csv" id="holiday-csv-panel" aria-labelledby="holiday-csv-title">
+      <summary id="holiday-csv-title" aria-controls="holiday-csv-expanded-content"><span class="holiday-csv-summary-label">休日CSVの一括取込・出力</span><span class="holiday-csv-summary-action" aria-hidden="true"></span></summary>
+    </details>
+    <% } %>
+    </div>
+    <% if(login.admin()){ %>
+    <div id="holiday-csv-expanded-content" class="holiday-csv-content holiday-csv-expanded-content" role="region" aria-labelledby="holiday-csv-title">
+        <p class="holiday-csv-intro">出力CSVは日付・区分・停止種別・開始／終了日時・備考を含みます。旧形式の <code>date,holiday,label</code> も取込可能です。CSVにない日付は変更されません。</p>
+        <div class="holiday-csv-columns">
+          <section class="holiday-csv-step-panel holiday-csv-export-panel" aria-labelledby="holiday-csv-export-heading">
+            <h3 id="holiday-csv-export-heading"><span class="holiday-csv-step-number">1</span> CSVを出力する</h3>
+            <p>表示している年の休日情報を保存します。Excelで編集する前のﾊﾞｯｸｱｯﾌﾟにも使えます。</p>
+            <div class="holiday-csv-actions"><button type="button" id="holiday-csv-export"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>表示年の休日CSVを出力</button></div>
+          </section>
+          <section class="holiday-csv-step-panel holiday-csv-import-panel" aria-labelledby="holiday-csv-import-heading">
+            <h3 id="holiday-csv-import-heading"><span class="holiday-csv-step-number">2</span> CSVを取り込む</h3>
+            <p>ﾌｧｲﾙを選び、変更内容を確認してから登録します。</p>
+            <div class="holiday-csv-row">
+              <label>CSVﾌｧｲﾙ <input type="file" id="holiday-csv-file" accept=".csv,text/csv"></label>
+              <label>文字ｺｰﾄﾞ <select id="holiday-csv-charset"><option value="UTF-8" selected>UTF-8（推奨）</option><option value="MS932">Shift_JIS（Excel保存形式）</option></select></label>
+            </div>
+            <div class="holiday-csv-actions"><button type="button" id="holiday-csv-preview"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>取込内容を確認</button></div>
+          </section>
+        </div>
+        <p class="holiday-csv-feedback" id="holiday-csv-feedback" role="status" aria-live="polite" hidden></p>
+        <div class="holiday-csv-preview" id="holiday-csv-result" hidden>
+          <p id="holiday-csv-summary" role="status"></p>
+          <div class="holiday-csv-table-wrap"><table><thead><tr><th>日付</th><th>変更</th><th>変更前</th><th>変更後</th></tr></thead><tbody id="holiday-csv-changes"></tbody></table></div>
+          <div class="holiday-csv-confirm"><button type="button" id="holiday-csv-cancel">取込を中止</button><button type="button" id="holiday-csv-commit" class="primary" disabled>差分を一括登録・解除</button></div>
+        </div>
+        <p class="holiday-cal-hint">CSV出力時はﾌﾞﾗｳｻﾞｰへのﾀﾞｳﾝﾛｰﾄﾞに加え、Tomcatｻｰﾊﾞｰの指定ﾌｫﾙﾀﾞｰにも保存します。休日の取込だけでは保存済み計画の日時を変更しません。</p>
+      </div>
+    <% } %>
+  </div>
+  <%-- 部分停止は勤務帯を左右、任意時間を当日0～24時の帯で示す。色だけでなく凡例と文字も残す。 --%>
+  <div class="holiday-cal-legend"><span><i class="holiday-cal-key is-active"></i>終日休日</span>
+    <span><i class="holiday-cal-key is-day-stop"></i>日勤停止（左）</span>
+    <span><i class="holiday-cal-key is-night-stop"></i>夜勤停止（右）</span>
+    <span><i class="holiday-cal-key is-custom-stop"></i>任意停止（下の帯：0～24時）</span>
+    <span id="holiday-count">—</span></div>
+  <div id="holiday-grid" class="holiday-cal-grid" aria-label="月間休日ｶﾚﾝﾀﾞｰ" aria-live="off"></div>
+  <% if(login.admin()){ %>
+  <%-- 日付ﾎﾞﾀﾝは当日だけを設定する。連続した複数日は専用ﾎﾞﾀﾝから指定する。 --%>
+  <dialog id="holiday-day-editor" class="holiday-day-editor">
+    <form method="dialog" id="holiday-day-form">
+      <h2 id="holiday-day-title">日別休日・停止時間</h2>
+      <div id="holiday-range-fields" class="holiday-range-fields" hidden>
+        <label>開始日 <input id="holiday-day-start" type="date"></label>
+        <label>終了日 <input id="holiday-day-end" type="date"></label>
+        <p>開始日～終了日を連続して設定します（31日以内）。飛び飛びの日付は指定できません。</p>
+      </div>
+      <label>区分 <select id="holiday-day-mode"><option value="STANDARD">標準設定に戻す</option><option value="HOLIDAY">終日休日</option><option value="WORKDAY">休日出勤・稼働日</option><option value="PARTIAL">時間帯を指定して停止</option></select></label>
+      <div class="holiday-stop-presets" aria-label="停止時間を選択">
+        <button type="button" id="holiday-preset-day" aria-pressed="false">日勤停止</button>
+        <button type="button" id="holiday-preset-night" aria-pressed="false">夜勤停止</button>
+        <button type="button" id="holiday-preset-custom" aria-pressed="false">任意時間帯</button>
+      </div>
+      <div id="holiday-partial-fields" hidden>
+        <label><input type="checkbox" id="holiday-day-shift">日勤停止</label>
+        <label><input type="checkbox" id="holiday-night-shift">夜勤停止</label>
+        <label>任意時間帯 <input id="holiday-custom-time" placeholder="10:00-12:00,14:00-15:00"></label>
+        <p>夜勤や任意時間帯は翌日跨ぎと終了24:00に対応します。同じ時刻の開始・終了は指定できません。</p>
+      </div>
+      <label>理由・備考 <input id="holiday-day-reason" maxlength="255"></label>
+      <p id="holiday-day-error" class="holiday-day-error" role="alert" hidden></p>
+      <p>保存済み計画の開始・完了日時は、この操作だけでは変更しません。</p>
+      <div class="actions"><button type="button" id="holiday-day-cancel">戻る</button><button type="submit" id="holiday-day-save" class="primary">設定を保存</button></div>
+    </form>
+  </dialog>
+  <% } %>
+  <p id="holiday-message" class="holiday-cal-message" role="status" aria-live="polite"></p>
+  <%-- 休日設定の変更後に既存計画の影響を確認し、管理設定から適用する。 --%>
+  <details class="holiday-impact-panel" id="holiday-plan-impact-panel">
+    <summary>休日変更による生産計画への影響を確認</summary>
+    <div class="holiday-impact-controls">
+      <label>確認する日付 <input id="holiday-impact-date" type="date"></label>
+      <button type="button" id="holiday-impact-check">影響する計画を表示</button>
+    </div>
+    <div id="holiday-impact-results" class="holiday-impact-results" role="status" aria-live="polite">保存済み計画の日時は変更されません。影響を確認してから適用してください。</div>
+    <% if(login.admin()){ %><a class="button" href="<%=ctx%>/Admin#calendar-replan">既存計画への適用を開く</a><% } %>
+  </details>
+  <p class="holiday-cal-hint">標準では日曜日だけを終日休日にします。日付を選ぶと終日・昼勤・夜勤・任意時間帯の停止や休日出勤を設定できます。既存計画の日時は設定保存だけでは変更しません。</p>
+</section>
+<link rel="stylesheet" href="<%=ctx%>/css/holiday-calendar.css?v=20261211-stops02">
+<script defer src="<%=ctx%>/js/holiday-calendar.js?v=20261211-stops02"></script>

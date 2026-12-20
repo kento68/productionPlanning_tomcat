@@ -1,0 +1,36 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- 独立した「要対応・改善」ﾍﾟｰｼﾞを廃止し、変更を伴う改善操作だけを右側の詳細設定へ集約する。 --%>
+<details id="decision-tools-panel" class="planning-decision-tools">
+  <summary>設備の代替・段取り改善・計画案・引継ぎﾒﾓ</summary>
+  <section class="decision-screen" id="decision-center" data-csrf="<%=h(session.getAttribute("csrf"))%>" data-edit="<%=login.edit()%>" data-admin="<%=login.admin()%>">
+    <div class="decision-actions"><button type="button" id="decision-refresh">最新情報を取得</button><p id="decision-message" role="status" aria-live="polite"></p></div>
+  <div class="decision-columns">
+    <section class="panel decision-section"><h2>代替設備の提案</h2><p class="decision-hint">登録済みの適合設備だけを提示します。設備の空き時間と金型の重なりを確認します。</p>
+      <div class="decision-controls"><label>計画ID<input id="decision-alternative-plan" type="number" min="1" step="1" inputmode="numeric" placeholder="計画ID"></label><button id="decision-alternatives-go" type="button">候補を調べる</button></div>
+      <div id="decision-alternatives" class="decision-results"></div>
+      <% if(login.admin()){ %><details><summary>適合設備を登録（管理者・現場確認後）</summary><div class="decision-controls"><label>品目ﾏｽﾀID<input id="decision-eligible-item" type="number" min="1" step="1" inputmode="numeric"></label><label>使用可能設備<input id="decision-eligible-machine" maxlength="255"></label><label>確認済みｻｲｸﾙ秒<input type="number" step="0.01" min="0.01" max="36000" inputmode="decimal" required id="decision-eligible-cycle"></label><label>確認済み取り数<input type="number" step="1" min="1" max="10000" inputmode="numeric" required id="decision-eligible-cavities"></label><button id="decision-eligible-save" type="button">適合を登録</button></div></details><% } %>
+    </section>
+    <section class="panel decision-section"><h2>段取り順の改善案</h2><p class="decision-hint">材料・色・金型が同じ計画を近づけた場合の理論段取り時間を比較します。</p>
+      <div class="decision-controls"><label>設備<input id="decision-sequence-machine" maxlength="255" placeholder="例：P1"></label><button id="decision-sequence-go" type="button">改善案を比較</button></div>
+      <div id="decision-sequence" class="decision-results"></div>
+      <% if(login.admin()){ %><details><summary>段取り条件・基準時間の設定（管理者）</summary>
+        <div class="decision-controls"><label>計画ID<input id="decision-setup-plan" type="number" min="1" step="1" inputmode="numeric"></label><label>材料ｺｰﾄﾞ<input id="decision-setup-material" maxlength="100"></label><label>色ｺｰﾄﾞ<input id="decision-setup-color" maxlength="100"></label><button type="button" id="decision-setup-save">計画条件を保存</button></div>
+        <div class="decision-controls"><label>切替条件<select id="decision-rule-kind"><option value="material">材料</option><option value="color">色</option><option value="mold">金型</option></select></label><label>異なる場合の段取時間（分）<input id="decision-rule-minutes" type="number" min="0" max="1440" step="1" inputmode="numeric" required value="30"></label><button id="decision-rule-save" type="button">基準時間を保存</button></div>
+      </details><% } %>
+    </section>
+  </div>
+
+  <section class="panel decision-section"><div class="decision-title"><h2>計画案の比較と確定</h2><span class="decision-hint">本番計画は変更せず別案を編集。確定時だけ工程表の変更前後確認を開きます。</span></div>
+    <% if(login.edit()){ %><div class="decision-controls"><label>案の名前<input id="decision-scenario-name" maxlength="120" placeholder="通常案 / 特急品優先案"></label><button type="button" id="decision-scenario-create">現在の計画から案を作成</button></div><% } %>
+    <div id="decision-scenario-compare" class="table-scroll"></div>
+    <div class="decision-controls"><label>編集する案<select id="decision-scenario-select"><option value="">案を選択</option></select></label><button type="button" id="decision-scenario-open">案の内容を表示</button></div>
+    <div class="decision-controls"><label>案内の計画を検索<input type="search" id="decision-scenario-filter" maxlength="255" placeholder="計画ID・品名・手配No."></label></div>
+    <div id="decision-scenario-edit" class="decision-results"></div>
+  </section>
+
+  <section class="panel decision-section"><div class="decision-title"><h2>当日の引継ぎﾒﾓ</h2><span class="decision-hint">当日分だけを表示。設備停止や次ｼﾌﾄへの注意を共有できます。</span></div>
+    <% if(login.edit()){ %><div class="decision-controls decision-memo-form"><label>設備<input id="decision-note-machine" maxlength="255" placeholder="P1" required></label><label>計画ID（任意）<input id="decision-note-plan" type="number" min="1" step="1" inputmode="numeric"></label><label>ｼﾌﾄ<select id="decision-note-shift"><option>日勤</option><option>夜勤</option><option>その他</option></select></label><label class="decision-memo-content">引継ぎ内容<input id="decision-note-content" maxlength="800" placeholder="停止理由、次ｼﾌﾄへの注意など"></label><button type="button" id="decision-note-save">ﾒﾓを登録</button></div><% } %>
+    <div id="decision-notes" class="decision-results"></div>
+  </section>
+  </section>
+</details>

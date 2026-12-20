@@ -1,0 +1,69 @@
+/* ﾍﾙﾌﾟﾍﾟｰｼﾞ・全画面共通ﾍﾙﾌﾟﾀﾞｲｱﾛｸﾞの専用ｽﾀｲﾙ。
+   項目の説明文・操作IDは変えず、読みやすさだけ改善する。 */
+.help-context{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;color:#526862;font-size:var(--ui-label,13px)}
+.help-context button{padding:6px 12px}
+header .help-nav-button{padding:4px 10px;min-height:34px}
+#help-dialog{width:min(1120px,96vw);max-width:96vw;max-height:91vh;padding:0 18px 18px;border:1px solid #c5d6dd;border-radius:12px;color:#22394b;background:#f7fafc;box-shadow:0 20px 70px #132e3e36}
+#help-dialog::backdrop{background:#0b2335a6}
+.help-heading{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f7fafc;border-bottom:2px solid #2f9d99;padding:13px 2px}
+.help-heading h2{display:flex;align-items:center;gap:9px;margin:0;font-size:var(--ui-heading,19px);color:#213d52}
+.help-guide{--help-line:#d5e2e9;--help-ink:#1f3d50;--help-accent:#187f79;--help-soft:#eef8f8;max-width:1180px;color:var(--help-ink)}
+.help-guide .app-icon,.help-heading .app-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.help-guide .help-overview{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;margin:0 0 12px;background:linear-gradient(110deg,#e8f4f5,#f7fbfc);border:1px solid #d1e2e9;border-left:4px solid #36a5a0;border-radius:10px}
+.help-guide .help-overview-symbol{color:#157976;background:#fff;border-radius:10px;border:1px solid #c4e2dd;padding:9px;display:flex;flex:none}
+.help-guide .help-overview-symbol .app-icon{width:25px;height:25px}
+.help-guide .help-overview p{margin:0 0 7px;font-size:var(--ui-label,13px);line-height:1.72}
+.help-guide .help-overview p:last-child{margin-bottom:0}
+.help-guide .help-overview p:nth-child(2){font-weight:650;color:#256a70}
+.help-guide .help-toolbar{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 12px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--help-line);background:#fff;border-radius:10px}
+.help-guide .help-search-label{display:flex;gap:6px;flex:1 1 240px;min-width:180px;margin:0;font-size:var(--ui-label,13px);font-weight:700;color:#2e5061}
+.help-guide .help-search{width:100%;min-height:38px!important;padding:7px 11px!important;background:#fff;border:1px solid #b0cbd4;border-radius:7px;font-size:var(--ui-value,15px)}
+.help-guide .help-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+.help-guide .help-actions button{min-height:36px;padding:5px 9px;font-size:var(--ui-action,13px);border-radius:7px}
+.help-guide .help-count{flex:1 0 100%;margin:0;font-size:var(--ui-note,12px);color:#607b8a}
+.help-guide .help-content{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr);gap:14px;align-items:start}
+.help-guide .help-toc{position:sticky;top:20px;max-height:70vh;overflow:auto;padding:12px;border:1px solid var(--help-line);background:#fff;border-radius:10px;scrollbar-width:thin}
+#help-dialog .help-guide .help-toc{top:8px;max-height:60vh}
+.help-guide .help-toc-title{margin:0 0 12px;display:flex;align-items:center;gap:8px;color:#224454;font-size:var(--ui-label,13px);font-weight:800}
+.help-guide .help-toc-section{padding:0 0 10px;margin:0 0 10px;border-bottom:1px solid #e3ecef}
+.help-guide .help-toc-section:last-child{border-bottom:0;margin:0;padding:0}
+.help-guide .help-toc-section h3{font-size:var(--ui-note,12px);font-weight:800;color:#708998;margin:0 0 5px;padding:0 5px}
+.help-guide .help-toc-button{width:100%;min-height:34px!important;padding:7px 9px!important;display:flex;align-items:flex-start;text-align:left;gap:8px;font-size:var(--ui-note,12px)!important;font-weight:550;line-height:1.45;background:transparent;border:0;border-radius:6px;color:#36566a}
+.help-guide .help-toc-button .app-icon{width:15px;height:15px;margin-top:2px;color:#258c88}
+.help-guide .help-toc-button:hover,.help-guide .help-toc-button:focus-visible{background:#e8f5f3;color:#0e665f}
+.help-guide .help-toc-button[hidden]{display:none!important}
+.help-guide .help-topics{min-width:0;display:grid;gap:8px}
+body.app-page .help-guide .help-topics>details{margin:0;padding:0;background:#fff;border:1px solid var(--help-line);border-radius:9px;overflow:hidden;scroll-margin-top:90px}
+body.app-page .help-guide .help-topics>details[open]{border-color:#99c8c3;box-shadow:0 3px 12px #2f6c7810}
+body.app-page .help-guide .help-topics>details>summary{display:flex;align-items:center;gap:11px;list-style:none;position:relative;min-height:49px;padding:10px 39px 10px 15px;font-size:var(--ui-label,13px);font-weight:750;line-height:1.5;cursor:pointer;color:#244c5e;background:#fff}
+body.app-page .help-guide .help-topics>details>summary::-webkit-details-marker{display:none}
+body.app-page .help-guide .help-topics>details[open]>summary{background:#edf7f6;color:#176e68;border-bottom:1px solid #d5e9e8}
+.help-guide .help-topics>details>summary:hover{background:#f1f8fa}
+.help-guide .help-topics>details>summary>.app-icon{width:19px;height:19px;color:#1b827d}
+.help-guide .help-topics>details>summary::after{content:'';position:absolute;right:17px;top:50%;width:8px;height:8px;border-right:2px solid #7896a4;border-bottom:2px solid #7896a4;transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.help-guide .help-topics>details[open]>summary::after{transform:translateY(-25%) rotate(225deg)}
+.help-guide .help-topic-body{padding:13px 18px 17px}
+.help-guide .help-topic-body p,.help-guide .help-topic-body li{font-size:var(--ui-label,13px);line-height:1.72;color:#324f61}
+.help-guide .help-topic-body p{margin:5px 0 10px}
+.help-guide .help-topic-body ol,.help-guide .help-topic-body ul{margin:4px 0 12px;padding-left:1.6em}
+.help-guide .help-topic-body li{margin:5px 0;padding-left:2px}
+.help-guide .help-topic-body li::marker{color:#298b85;font-weight:800}
+.help-guide .help-topic-body strong{color:#1d5166}
+.help-guide .help-topic-body code{padding:2px 5px;border-radius:4px;background:#e9f2f6;color:#1c586b}
+.help-guide [hidden]{display:none!important}
+@media(max-width:860px){.help-guide .help-content{grid-template-columns:1fr}.help-guide .help-toc{position:static;max-height:none!important}.help-guide .help-toc-section{display:inline-block;vertical-align:top;min-width:150px;margin-right:8px;border:0}.help-guide .help-toc-button{max-width:210px}#help-dialog{padding:0 12px 14px}}
+@media(max-width:600px){.help-guide .help-overview{padding:12px;gap:10px}.help-guide .help-toolbar{padding:9px}.help-guide .help-toc{padding:10px}.help-guide .help-toc-section{min-width:100%;margin:0;padding:0 0 8px}.help-guide .help-toc-section h3{margin-top:8px}.help-guide .help-toc-button{max-width:none}.help-guide .help-topic-body{padding:10px 13px}.help-guide .help-topics>details>summary{padding-right:32px}.help-context span{display:none}}
+@media print{.help-context,.help-toolbar,.help-toc,.help-nav-button{display:none!important}#help-dialog{display:none}.help-guide .help-content{display:block}.help-guide .help-topics>details{break-inside:avoid;margin:0 0 12px}.help-guide .help-topic-body{display:block!important}}
+
+/* 別ﾀﾌﾞの操作ｶﾞｲﾄﾞ：ﾀｲﾄﾙから本文まで共通の中央幅。 */
+body.app-page.help-page>main{width:100%;max-width:1228px;margin-inline:auto;padding-inline:clamp(12px,2vw,24px);box-sizing:border-box}
+body.app-page.help-page>main>.help-guide{width:100%;max-width:none;margin-inline:auto;min-width:0}
+body.app-page.help-page .help-content{grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:14px}
+body.app-page.help-page .help-toc{top:92px;max-height:calc(100dvh - 108px);min-width:0}
+body.app-page.help-page .help-overview-copy{min-width:0;overflow-wrap:anywhere}
+body.app-page.help-page .help-topic-body{overflow-wrap:anywhere}
+body.app-page.help-page .help-toolbar{align-items:end}
+body.app-page.help-page .help-topics>details{scroll-margin-top:100px}
+body.app-page.help-page .help-toc-button{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:860px){body.app-page.help-page .help-content{grid-template-columns:minmax(0,1fr)}body.app-page.help-page .help-toc{position:static;max-height:none}body.app-page.help-page .help-toc-section{display:block;min-width:0;margin-right:0}body.app-page.help-page .help-toc-button{max-width:none}}
+@media print{body.app-page.help-page>main{max-width:none}body.app-page.help-page .help-content{display:block}}

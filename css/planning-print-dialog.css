@@ -1,0 +1,15 @@
+/* 全画面共通の印刷設定。工程表・作業表だけで開く小さなﾀﾞｲｱﾛｸﾞ。 */
+.planning-print-dialog{width:min(420px,calc(100vw - 28px));max-height:calc(100vh - 32px);border:1px solid #adc6d0;border-radius:10px;padding:18px 20px;box-shadow:0 16px 50px #15384c45;color:#18394c}
+.planning-print-dialog::backdrop{background:#132e40a8}
+.planning-print-dialog h2{font-size:18px;margin:0 0 13px}
+.planning-print-dialog form{display:grid;gap:10px}
+.planning-print-dialog label{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:9px;font-size:13px}
+.planning-print-dialog input,.planning-print-dialog select{width:100%;min-height:34px;border:1px solid #aebfc9;border-radius:5px;padding:4px 7px;background:#fff;color:#18394c}
+.planning-print-dialog p{font-size:11px;line-height:1.5;color:#506a78;margin:4px 0}
+.planning-print-dialog .print-dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+.planning-print-dialog button{min-height:34px;border:1px solid #9db5bd;border-radius:5px;padding:5px 12px;cursor:pointer}
+.planning-print-dialog #planning-print-preview{background:#176f73;color:#fff;border-color:#176f73}
+@media print{.planning-print-dialog{display:none!important}}
+/* 印刷項目は通常画面の表示設定とは別に保存し、印刷ﾀﾞｲｱﾛｸﾞ内だけで操作する。 */
+.planning-print-dialog .print-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}
+.planning-print-dialog .print-field-grid label{display:flex;align-items:center;gap:5px;font-size:12px}

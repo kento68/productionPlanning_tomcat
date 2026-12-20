@@ -1,0 +1,59 @@
+/* Excel形式表示：設備順と計画順を共通設定に合わせ、移動つまみは独立列に置く。 */
+.planning-excel-view[hidden]{display:none!important}
+/* ｶﾞﾝﾄ表示と同じ位置から一覧を始め、検索欄との余白を揃える。 */
+body.app-page #planning-workbench .planning-excel-view{margin:0 0 9px}
+.timeline-panel[hidden]{display:none!important}
+.planning-excel-heading{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.planning-excel-heading strong{font-size:1.05rem}
+.planning-excel-heading #planning-excel-columns{margin-left:auto}
+.planning-excel-scroll{overflow:auto;max-height:calc(100vh - 250px);border:1px solid #bdd0dd}
+.planning-excel-scroll table{border-collapse:separate;border-spacing:0;min-width:max-content;width:100%;font-size:12px}
+.planning-excel-scroll th,.planning-excel-scroll td{border-right:1px solid #c9d8e3;border-bottom:1px solid #c9d8e3;padding:4px 7px;white-space:nowrap;max-width:400px;overflow:hidden;text-overflow:ellipsis}
+.planning-excel-scroll th{position:sticky;top:0;z-index:3;background:#e9f2f7;text-align:left;min-width:58px}
+.planning-excel-scroll th:first-child,.planning-excel-scroll td:first-child{position:sticky;left:0;z-index:2;background:#f2f8fb}
+.planning-excel-scroll th:first-child{z-index:4}
+.planning-excel-scroll tr:nth-child(even) td{background-color:#f7fafc}
+.planning-excel-scroll tbody tr td:first-child{border-left:3px solid var(--excel-row-color,#c6d9e4)}
+.planning-excel-scroll tr.is-selected td{background-color:#dcefeb}
+.planning-excel-scroll tr.planning-excel-late td{color:#a52920}
+.planning-excel-scroll tr.planning-excel-group td{background:#dcebf1;border-top:2px solid #8eacbb;font-weight:700}
+.planning-excel-scroll tr.planning-excel-group button{border:0;background:transparent;color:#23475d;text-align:left;font-weight:700;cursor:pointer}
+.planning-excel-scroll tr.planning-excel-machine-start td{border-top:3px solid #8eacbb}
+.planning-excel-scroll th.planning-excel-drag-cell,.planning-excel-scroll td.planning-excel-drag-cell{width:34px;min-width:34px;max-width:34px;padding:2px 3px;text-align:center}
+.planning-excel-scroll .excel-number{text-align:right}
+.planning-excel-scroll .excel-center{text-align:center}
+.planning-excel-grip{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:col-resize;touch-action:none}
+/* 表示列選択は見出し・選択一覧・操作欄を分け、各項目のﾁｪｯｸと名前を横並びにする。 */
+.planning-excel-columns[open]{display:flex;flex-direction:column;width:min(720px,calc(100vw - 32px));max-width:none;max-height:min(76vh,720px);padding:0;border:1px solid #9cb7c7;border-radius:9px;box-shadow:0 18px 45px #102d3a40}
+.planning-excel-columns h2{flex:none;margin:0;padding:16px 20px;border-bottom:1px solid #d7e4ea;font-size:17px}
+.planning-excel-columns-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:14px 20px;overflow-y:auto}
+.planning-excel-columns-grid label{display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;margin:0;padding:8px 10px;border:1px solid #d4e1e9;border-radius:5px;background:#f9fcfd;font-size:13px;line-height:1.25;cursor:pointer}
+.planning-excel-columns-grid label:has(input:checked){background:#edf7f5;border-color:#a8d4cc}
+.planning-excel-columns-grid input{flex:none;width:16px;height:16px;min-height:16px;margin:0;accent-color:#16857f}
+.planning-excel-columns-actions{display:flex;justify-content:flex-end;gap:8px;flex:none;padding:11px 20px;border-top:1px solid #d7e4ea;background:#fff}
+.planning-excel-columns-actions button{min-width:72px;margin:0}
+@media(max-width:640px){.planning-excel-columns-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.planning-excel-columns-grid{grid-template-columns:1fr}}
+/* 全列を画面幅に収める。列数が多い場合は表示列選択で見やすい項目へ絞る。 */
+.planning-excel-scroll{overflow-x:hidden}
+.planning-excel-scroll table{min-width:0;table-layout:fixed}
+.planning-excel-scroll th,.planning-excel-scroll td{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.planning-excel-heading{flex-wrap:wrap}
+.planning-excel-heading label{display:inline-flex;align-items:center;gap:5px}
+.planning-excel-heading input[type=search]{width:min(190px,30vw)}
+.planning-excel-heading #planning-excel-columns{margin-left:0}
+.planning-excel-heading #planning-excel-prev,.planning-excel-heading #planning-excel-page,.planning-excel-heading #planning-excel-next{display:none}
+.planning-excel-editable{cursor:text;background:#f8fcff}
+.planning-excel-editable:hover{outline:2px solid #16857f;outline-offset:-2px}
+/* 行高を抑え、No.と移動つまみを横並びにする。長い値は欄内で省略表示する。 */
+.planning-excel-scroll tbody tr:not(.planning-excel-group){height:34px}
+.planning-excel-scroll tbody tr:not(.planning-excel-group) td{height:34px;max-height:34px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.planning-excel-scroll tbody tr:not(.planning-excel-group) td:first-child{white-space:nowrap}
+.planning-excel-move{display:inline-flex;align-items:center;justify-content:center;width:22px;min-width:22px;height:22px;min-height:22px;margin-right:4px;padding:0;border:1px solid #aac7d4;border-radius:4px;background:#f5fafc;color:#34718b;cursor:pointer;vertical-align:middle}
+.planning-excel-scroll tr.planning-excel-group .planning-excel-move{border:1px solid #aac7d4;background:#f5fafc;text-align:center}
+.planning-excel-scroll tr.planning-excel-move-source td{background:#d9efeb!important}
+.planning-excel-scroll tr.planning-excel-move-target td{cursor:pointer;background:#edf8f5!important}
+.planning-excel-scroll tr.planning-excel-move-target:hover td{background:#d4ede6!important}
+.planning-excel-move{margin:0;cursor:grab;touch-action:none}
+.planning-excel-move:active{cursor:grabbing}
+@media print{.planning-excel-view:not([hidden]){display:block!important}.planning-excel-heading button{display:none}.planning-excel-scroll{max-height:none;overflow:visible}.planning-excel-scroll table{font-size:9px}}

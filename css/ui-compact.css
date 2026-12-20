@@ -1,0 +1,261 @@
+@charset "UTF-8";
+/* ================================================================
+   画面共通：ｺﾝﾊﾟｸﾄで統一された表示規格
+   目的：ﾍﾟｰｼﾞごとに異なる文字ｻｲｽﾞ・余白・入力高さを揃える。
+   注意：このﾌｧｲﾙは見た目専用。API・DOM ID・送信値・権限判定は変更しない。
+   「文字を大きく」機能は変数を利用して維持し、ﾀｯﾁ操作は最小40pxを確保する。
+   ================================================================ */
+body.app-page{
+  --compact-control:34px;
+  --compact-gap:8px;
+  --compact-pad:12px;
+  --ui-title:21px;
+  --ui-heading:17px;
+  --ui-subheading:15px;
+  --ui-value:13px;
+  --ui-action:12px;
+  --ui-label:12px;
+  --ui-table:12px;
+  --ui-note:11px;
+  --ui-gap:8px;
+  font-size:var(--ui-value);
+  line-height:1.48;
+}
+body.app-page.ui-large-text{
+  --ui-title:25px;--ui-heading:19px;--ui-subheading:17px;
+  --ui-value:16px;--ui-action:15px;--ui-label:15px;
+  --ui-table:14px;--ui-note:13px;
+}
+/* ① 共通ﾍｯﾀﾞｰ・ｺﾝﾃﾝﾂの外枠。ﾛｺﾞ/工場名/ﾅﾋﾞは同一位置。 */
+body.app-page>header{gap:6px 15px;padding:8px 16px 0}
+body.app-page>header .app-brand>strong{font-size:var(--ui-subheading);line-height:1.35}
+body.app-page>header nav{padding:4px 0;gap:3px}
+body.app-page>header nav>a{min-height:30px;padding:4px 9px;font-size:var(--ui-label)}
+body.app-page .session-tools{gap:8px}
+body.app-page .session-tools button{min-height:29px;padding:4px 8px;font-size:var(--ui-note)}
+body.app-page>main{padding:12px clamp(12px,1.3vw,24px) 22px;min-width:0}
+body.app-page>main>h1{font-size:var(--ui-title);line-height:1.35;margin:0 0 10px}
+body.app-page>main>h2{font-size:var(--ui-heading);margin:14px 0 8px}
+body.app-page>main>p{font-size:var(--ui-label);line-height:1.65;margin:7px 0}
+body.app-page>footer{padding:8px 16px;font-size:var(--ui-note)}
+body.app-page .help-context{margin:0 0 8px;gap:6px}
+body.app-page .help-context>span{font-size:var(--ui-note)}
+/* ② 共有ﾊﾟﾈﾙ/検索ﾌｫｰﾑ。ﾌｫｰﾑの高さを揃えても既存name属性は維持。 */
+body.app-page main>form.toolbar,body.app-page main>.panel,
+body.app-page main>.table-scroll{margin:9px 0}
+body.app-page main>form.toolbar,body.app-page .panel{padding:var(--compact-pad);border-radius:8px}
+body.app-page .toolbar,body.app-page .actions{gap:var(--compact-gap);margin:8px 0;align-items:end}
+body.app-page main>form.toolbar{align-items:end;gap:8px 10px}
+body.app-page main>form.toolbar>label:first-child{min-width:180px;max-width:430px}
+body.app-page .fields{gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:12px}
+body.app-page .fields>label{min-width:0}
+body.app-page label{font-size:var(--ui-label);line-height:1.35;gap:4px;min-width:0}
+body.app-page main input:not([type=checkbox]):not([type=radio]),
+body.app-page main select:not([size]),body.app-page main textarea{
+  min-height:var(--compact-control);height:auto;padding:6px 9px;
+  font-size:var(--ui-value);line-height:1.4;border-radius:5px;
+}
+body.app-page main input[type=file]{padding:4px 6px}
+body.app-page main output{min-height:var(--compact-control);padding:6px 9px;font-size:var(--ui-value)}
+body.app-page main button,body.app-page main .button,
+body.app-page #planning-workbench button,body.app-page #planning-workbench .button{
+  min-height:var(--compact-control);padding:6px 10px;
+  font-size:var(--ui-action);line-height:1.4;border-radius:5px;
+}
+body.app-page main>form.toolbar button,body.app-page main>form.toolbar .button{min-height:var(--compact-control)}
+body.app-page .panel>h2,body.app-page .panel h2{font-size:var(--ui-heading);margin:0 0 8px}
+body.app-page .panel h3{font-size:var(--ui-subheading)}
+body.app-page .panel p{line-height:1.55}
+body.app-page .panel>.actions{padding-top:10px}
+body.app-page .notice,body.app-page .error{padding:8px 10px;font-size:var(--ui-label)}
+body.app-page main details:not(.board-settings-section){margin-block:8px}
+body.app-page main summary{line-height:1.45}
+/* ③ 一覧・表。情報密度は上げつつ数値を省略しない。表内だけ横ｽｸﾛｰﾙ。 */
+body.app-page .table-scroll{min-width:0;max-width:100%;border-radius:7px}
+body.app-page table{font-size:var(--ui-table);line-height:1.4}
+body.app-page th{padding:7px 9px;font-size:var(--ui-note);white-space:nowrap}
+body.app-page td{padding:7px 9px;font-size:var(--ui-table);vertical-align:middle}
+body.app-page td.nowrap a,body.app-page #board-table button{min-height:28px;padding:4px 7px;font-size:var(--ui-note)}
+/* ④ 工程表：操作を2段に集約。日付→期間→時間単位→倍率の順。 */
+body.app-page:has(#planning-workbench)>main{max-width:none;padding-top:9px}
+body.app-page #planning-workbench .workbench-quick-actions{gap:6px;margin:0;padding:0 0 7px}
+body.app-page #planning-workbench .workbench-quick-actions>button,
+body.app-page #planning-workbench .workbench-quick-actions>.button{min-height:33px;padding:5px 10px;font-size:var(--ui-action)}
+body.app-page #planning-workbench .timeline-panel{padding:0;margin:0 0 9px}
+body.app-page #planning-workbench .timeline-toolbar{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;
+  padding:8px 12px;min-height:54px;border-bottom:1px solid #dce6ee;
+}
+body.app-page #planning-workbench .timeline-toolbar>strong{
+  flex:0 0 auto;margin-right:auto;white-space:nowrap;font-size:var(--ui-subheading);line-height:1.4;
+}
+body.app-page #planning-workbench .date-controls{display:inline-flex;align-items:center;gap:3px;flex-wrap:nowrap}
+body.app-page #planning-workbench .date-controls button{min-height:32px;padding:5px 9px;font-size:var(--ui-action);white-space:nowrap}
+body.app-page #planning-workbench .timeline-toolbar .gantt-quick-days,
+body.app-page #planning-workbench .timeline-toolbar .gantt-quick-group,
+body.app-page #planning-workbench .timeline-toolbar .scale-control,
+body.app-page #planning-workbench .timeline-toolbar .gantt-auto-zoom{
+  display:inline-flex;flex-direction:row;align-items:center;justify-content:flex-start;
+  gap:5px;min-height:32px;padding:0;margin:0;font-size:var(--ui-label);font-weight:600;
+  color:#455d70;white-space:nowrap;line-height:1.35;
+}
+body.app-page #planning-workbench .timeline-toolbar label>select{
+  width:auto;max-width:165px;min-width:98px;height:32px;min-height:32px;
+  padding:4px 26px 4px 8px;font-size:var(--ui-value);line-height:1.35;
+}
+body.app-page #planning-workbench .timeline-toolbar .gantt-auto-zoom{gap:4px;padding:0 3px}
+body.app-page #planning-workbench .gantt-auto-zoom input[type=checkbox]{width:15px;height:15px;min-height:15px;margin:0;flex:none}
+/* 件数・計画検索・閲覧範囲を1行に統合。狭い画面では自然に折り返す。 */
+body.app-page #planning-workbench .gantt-overview-row{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:5px 14px;padding:6px 12px;border-bottom:1px solid #e2eaf1;background:#fff;min-width:0;
+}
+body.app-page #planning-workbench .gantt-overview-row .gantt-kpis{
+  display:flex;flex:1 1 510px;min-width:0;flex-wrap:wrap;align-items:center;
+  gap:4px 11px;padding:0;margin:0;border:0;font-size:var(--ui-note);
+}
+body.app-page #planning-workbench .gantt-kpi strong{font-size:var(--ui-subheading)}
+body.app-page #planning-workbench .gantt-overview-row .gantt-search-jump{
+  display:flex;flex:0 1 390px;align-items:center;gap:6px;flex-wrap:nowrap;
+  min-width:285px;max-width:100%;padding:0;margin:0;border:0;background:transparent;
+}
+body.app-page #planning-workbench .gantt-search-jump label{
+  display:flex;align-items:center;flex-direction:row;gap:6px;
+  flex:1 1 auto;min-width:0;font-size:var(--ui-note);white-space:nowrap;
+}
+body.app-page #planning-workbench .gantt-search-jump input[type=search]{
+  width:100%;min-width:0;height:31px;min-height:31px;padding:4px 8px;font-size:var(--ui-value);
+}
+body.app-page #planning-workbench .gantt-search-jump button{flex:none;min-height:31px;padding:5px 9px;white-space:nowrap}
+body.app-page #planning-workbench .gantt-overview-row .gantt-navigation-range{
+  flex:0 0 auto;min-height:25px;max-width:285px;overflow:hidden;text-overflow:ellipsis;
+  padding:4px 7px;margin:0;white-space:nowrap;font-size:var(--ui-note);background:#f3f7fa;
+}
+body.app-page #planning-workbench #gantt-message{margin:0;padding:0 12px}
+body.app-page #planning-workbench #gantt-message:empty{display:none}
+body.app-page #planning-workbench .gantt-minimap{height:36px;margin:4px 12px 8px}
+/* ⑤ 生産状況・生産実績：ｶｰﾄﾞ・表・検索の文字と余白を共通化。 */
+body.app-page:has(#planning-insights)>main{padding-top:10px}
+body.app-page .insights-screen{gap:10px}
+body.app-page .insights-top{gap:8px}
+body.app-page .insights-top h1,body.app-page .actual-title-row h1{font-size:var(--ui-title);line-height:1.4;margin:0}
+body.app-page .insights-top p{font-size:var(--ui-note);margin:2px 0 0}
+body.app-page .insights-actions,body.app-page .actual-actions{gap:6px}
+body.app-page .insights-kpis,body.app-page .actual-kpis{gap:8px}
+body.app-page .insights-kpi{min-height:78px;padding:10px 12px;gap:3px;border-radius:8px}
+body.app-page .insights-kpi span,body.app-page .actual-kpi span{font-size:var(--ui-label)}
+body.app-page .insights-kpi strong,body.app-page .actual-kpi strong{font-size:23px;line-height:1.2}
+body.app-page .insights-grid{gap:10px}
+body.app-page .insights-screen .panel{padding:12px;margin:0;min-width:0}
+body.app-page .insights-heading{gap:8px}
+body.app-page .insights-heading h2{font-size:var(--ui-heading);margin:0}
+body.app-page .insights-entry{padding:8px 0;gap:4px}
+body.app-page .insights-event{padding:9px 0}
+body.app-page .insights-events{max-height:400px}
+body.app-page .actual-dashboard{gap:9px}
+body.app-page .actual-kpi{min-height:75px;padding:10px 12px}
+body.app-page .actual-column{gap:9px}
+body.app-page .actual-column .panel{padding:12px}
+body.app-page .actual-column h2{font-size:var(--ui-heading);margin:0 0 6px}
+body.app-page .actual-filter-row{gap:8px;margin:0 0 6px}
+body.app-page .actual-table th,body.app-page .actual-table td{padding:7px 8px;font-size:var(--ui-table)}
+/* ⑥ 休日・ﾏｽﾀ・取込・管理・使い方：固定ｻｲｽﾞを減らして統一。 */
+body.app-page main .holiday-calendar{padding:12px 14px;margin:8px 0 12px}
+body.app-page .holiday-cal-head{gap:8px 15px}
+body.app-page .holiday-cal-head h2{font-size:var(--ui-heading)}
+body.app-page .holiday-cal-head p{font-size:var(--ui-note)}
+body.app-page .holiday-cal-nav{gap:5px}
+body.app-page .holiday-cal-nav strong{font-size:var(--ui-subheading)}
+body.app-page .holiday-cal-tools{padding:9px 0;margin:0 0 7px;gap:7px}
+body.app-page .holiday-cal-actions{gap:6px}
+body.app-page .holiday-cal-nav button,body.app-page .holiday-cal-actions button{min-height:34px;padding:5px 9px}
+body.app-page .holiday-cal-legend{padding:4px 0 8px;gap:7px 13px;font-size:var(--ui-note)}
+body.app-page .holiday-cal-grid{gap:4px}
+body.app-page .holiday-csv-content{padding:10px 12px}
+body.app-page .holiday-csv-step-panel{padding:10px 11px}
+body.app-page .holiday-csv-columns{gap:9px}
+/* ⑦ 小画面では横長の操作を折り返すが、ﾍﾟｰｼﾞ全体の横ｽｸﾛｰﾙは禁止。 */
+@media(max-width:1450px){
+  body.app-page #planning-workbench .timeline-toolbar>strong{margin-right:15px}
+  body.app-page #planning-workbench .gantt-overview-row .gantt-kpis{flex-basis:100%}
+  body.app-page #planning-workbench .gantt-overview-row .gantt-search-jump{flex:0 1 390px}
+}
+@media(max-width:1100px){
+  body.app-page #planning-workbench .timeline-toolbar>strong{flex-basis:100%;margin-right:0}
+  body.app-page #planning-workbench .date-controls{flex-wrap:wrap}
+  body.app-page .insights-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  body.app-page>header{padding:9px 12px 0}
+  body.app-page>main{padding:10px 12px 16px}
+  body.app-page main>form.toolbar>label:first-child{min-width:0;max-width:none;flex-basis:100%}
+  body.app-page .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.app-page #planning-workbench .timeline-toolbar{padding:7px 9px;gap:6px}
+  body.app-page #planning-workbench .gantt-overview-row{padding:7px 9px}
+  body.app-page #planning-workbench .gantt-overview-row .gantt-kpis{flex-basis:100%}
+  body.app-page #planning-workbench .gantt-overview-row .gantt-search-jump{flex:1 1 100%;min-width:0}
+  body.app-page #planning-workbench .gantt-overview-row .gantt-navigation-range{max-width:100%}
+  body.app-page .insights-kpis,body.app-page .actual-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.app-page .insights-grid{grid-template-columns:minmax(0,1fr)}
+  body.app-page .holiday-csv-columns{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+  body.app-page .fields{grid-template-columns:minmax(0,1fr)}
+  body.app-page #planning-workbench .date-controls{gap:2px}
+  body.app-page #planning-workbench .date-controls button{padding:4px 6px}
+  body.app-page #planning-workbench .gantt-search-jump label{font-size:0;gap:0}
+  body.app-page #planning-workbench .gantt-search-jump input[type=search]{font-size:12px}
+  body.app-page .insights-kpis,body.app-page .actual-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.app-page .insights-kpi strong,body.app-page .actual-kpi strong{font-size:calc(var(--ui-heading) + 4px)}
+  body.app-page .holiday-cal-nav strong{min-width:90px}
+}
+@media(pointer:coarse){
+  body.app-page main button,body.app-page main .button,
+  body.app-page main input:not([type=checkbox]):not([type=radio]),body.app-page main select:not([size]),
+  body.app-page #planning-workbench button{min-height:40px}
+  body.app-page #planning-workbench .timeline-toolbar label>select{min-height:40px;height:40px}
+  body.app-page #planning-workbench .gantt-auto-zoom input[type=checkbox]{min-height:18px;height:18px;width:18px}
+}
+@media print{
+  body.app-page #planning-workbench .gantt-search-jump{display:none}
+  body.app-page #planning-workbench .gantt-overview-row{border:0;padding:4px 0}
+  body.app-page .table-scroll{max-height:none}
+}
+
+/* 共通ﾍｯﾀﾞｰの右端に「この画面の使い方」を表示。main先頭の空間を節約。 */
+body.app-page>header nav>.nav-context-help{margin-left:auto;min-height:30px;font-size:var(--ui-note);padding:4px 9px}
+body.app-page #planning-workbench .planning-notices-heading{min-height:30px;align-items:center}
+
+/* 2026-11-22: 工程表の通知・作業表ﾎﾞﾀﾝを一行化、補助情報は閉じて開始。 */
+/* お知らせだけを1行表示。開いても操作ﾎﾞﾀﾝ用の余白は確保しない。 */
+body.app-page #planning-workbench .board-notice-row{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;column-gap:0;min-width:0;margin:2px 0 6px}
+body.app-page #planning-workbench .board-notice-row #planning-notifications{min-width:0;margin:0!important;padding:0 9px!important;min-height:32px}
+body.app-page #planning-workbench .gantt-summary-disclosure{margin:0!important;border:0;border-bottom:1px solid #e4ebef;background:#fff}
+body.app-page #planning-workbench .gantt-summary-disclosure>summary{display:block;cursor:pointer;font-size:var(--ui-label);font-weight:650;color:#527183;padding:4px 12px}
+body.app-page #planning-workbench .gantt-summary-disclosure:not([open]) .gantt-overview-row{display:none}
+body.app-page #planning-workbench .timeline-toolbar{min-height:43px;padding:5px 10px}
+body.app-page #planning-workbench .timeline-panel{margin-top:0}
+body.app-page #planning-workbench #gantt{min-height:0}
+body.app-page #planning-workbench .gantt-holiday-impact-slot{min-height:0;margin:0;padding:0}
+body.app-page #planning-workbench .holiday-impact-panel{margin:7px 0 10px;padding:6px 11px;border:1px solid #d9e4e9;border-radius:7px;background:#f9fbfd}
+body.app-page #planning-workbench .holiday-impact-panel>summary{cursor:pointer;font-weight:650;font-size:var(--ui-label);color:#496474}
+body.app-page #planning-workbench .holiday-impact-panel:not([open]){min-height:0}
+@media(max-width:680px){body.app-page #planning-workbench .board-notice-row{gap:0}body.app-page #planning-workbench #gantt{min-height:0}}
+
+@media(max-width:480px){body.app-page #planning-workbench .board-notice-row{column-gap:0}}
+
+body.app-page #planning-workbench .workbench-quick-actions .workbench-daily-board-link{display:inline-flex;align-items:center;justify-content:center}
+
+/* 品目自動入力：由来を明示し、手動欄と計算欄を区別する。 */
+#plan-editor .editor-origin{display:inline-block;font-size:10px;font-weight:600;margin-left:5px;padding:1px 5px;border-radius:4px;border:1px solid #cbd9e0;line-height:1.4;white-space:nowrap;color:#506575;background:#f4f7f9}
+#plan-editor .editor-origin.master{background:#e9f2fa;color:#245f8a;border-color:#c5dbee}
+#plan-editor .editor-origin.calc{background:#e7f5f0;color:#13695d;border-color:#b9dfd3}
+#plan-editor .editor-master-legend{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:0;font-size:11px}
+#plan-editor .editor-master-status{font-size:12px;color:#245d78;line-height:1.5}
+#plan-editor .editor-master-status.is-error{color:#ac2323;font-weight:600}
+#plan-editor input[readonly]{background:#eef4f7;color:#33566a;cursor:default}
+#plan-editor .editor-auto-schedule :is(.editor-field-manual-hours,.editor-field-manual-end-date,.editor-field-manual-end-time){display:none}
+
+body.app-page #planning-workbench .gantt-date-stepper{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
+body.app-page #planning-workbench .gantt-current-date-input{min-height:34px;height:34px;min-width:144px;padding:0 10px}
+body.app-page #planning-workbench .gantt-nav-button{min-height:34px;padding:0 12px}

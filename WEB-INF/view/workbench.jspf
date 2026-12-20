@@ -1,0 +1,350 @@
+<%-- 操作ﾊﾟﾈﾙのIDはworkbench.jsと対応。hiddenと権限による表示制御に加え、Servletでも再検証する。 --%>
+<%@ page pageEncoding="UTF-8" %>
+<%-- 工程表内で編集を完結させる。数値計算と確定はPlanning Servletへ送信する。 --%>
+<section id="planning-workbench" data-csrf="<%=h(session.getAttribute("csrf"))%>" data-user="<%=h(login.id())%>" data-holiday-admin="<%=login.admin()%>" data-can-delete="<%=login.delete()%>">
+
+
+<%-- 常用操作：新規登録と更新をｶﾞﾝﾄの上部に集める。 --%><div class="board-actions workbench-quick-actions">
+  <% if(canEdit){ %><button type="button" class="primary" id="plan-new">＋ 新規作成</button><button type="button" id="board-undo">↶ 直前操作を取消</button><% } %>
+  <a href="<%=ctx%>/DailyBoard" class="button workbench-daily-board-link" title="設備・品番・担当者を24時間のﾏﾄﾘｯｸｽで確認">▦ 作業表</a>
+  <button type="button" id="planning-excel-toggle" class="planning-view-toggle" aria-pressed="false">▤ Excel形式表示</button>
+  <button type="button" id="board-settings-toggle" class="board-settings-toggle" aria-expanded="false" aria-controls="board-settings-panel">検索・作業・詳細設定 <span aria-hidden="true">☰</span></button>
+</div>
+<div id="board-message" hidden role="status" aria-live="polite"></div>
+<% if(canEdit && login.delete()){ %>
+<div id="board-selection-toolbar" class="board-selection-toolbar" hidden aria-label="ﾁｪｯｸ選択した生産計画の操作">
+  <strong id="board-selection-count">0件選択</strong>
+  <span>ﾁｪｯｸした計画をまとめて削除できます</span>
+  <button type="button" id="board-selection-clear">選択解除</button>
+  <button type="button" id="board-selection-delete" class="danger">選択計画を一括削除</button>
+</div>
+<% } %>
+<% if(canEdit){ %>
+<%-- 型替えなどの付帯作業。生産と異なる工数入力でも同じ保存確認を経由する。 --%><div id="auxiliary-palette" class="auxiliary-palette" aria-label="付帯作業ﾊﾟﾚｯﾄ">
+<strong>付帯作業</strong>
+<div class="auxiliary-buttons">
+<% for(String workType:Inputs.WORK_TYPES)if(!"生産".equals(workType)){ %><button type="button" draggable="true" data-aux-type="<%=h(workType)%>" class="auxiliary-chip"><%=h(workType)%></button><% } %>
+<label>工数（時間）<input type="number" id="aux-hours" value="2" min="1" max="168" step="1" inputmode="numeric"></label>
+</div>
+<details class="gantt-templates" id="gantt-templates"><summary>付帯作業ﾃﾝﾌﾟﾚｰﾄ</summary>
+  <div class="gantt-template-controls">
+    <label>作業<select id="template-type"><option value="型替え">型替え</option><option value="材料替え">材料替え</option><option value="色替え">色替え</option><option value="清掃">清掃</option><option value="点検">点検</option><option value="その他">その他</option></select></label>
+    <label>標準工数（時間）<input id="template-hours" type="number" min="1" max="168" step="1" value="2"></label>
+    <button type="button" id="template-save">標準工数を保存</button><button type="button" id="template-apply">選択して新規作成</button>
+  </div>
+</details>
+</div>
+
+<% } %>
+<% if(canEdit){ %>
+<section class="board-batch" id="board-batch" aria-label="複数計画の一括操作">
+<div class="board-batch-controls">
+  <section class="operation-group op-select">
+    <h3 class="operation-heading"><span aria-hidden="true">☷</span> 対象選択 <strong id="board-selected-count" aria-live="polite">0件選択</strong></h3>
+    <div class="operation-grid"><button type="button" id="board-select-visible" title="上限100件">表示対象をすべて選択</button><button type="button" id="board-clear-selection">選択解除</button></div>
+    <small class="operation-note">上限100件</small>
+  </section>
+  <section class="operation-group op-state">
+    <h3 class="operation-heading"><span aria-hidden="true">✓</span> 状態変更</h3>
+    <div class="operation-grid"><label class="operation-full">変更後の状態<select id="batch-status"><% for(String state:Inputs.STATUSES){ %><option value="<%=h(state)%>"><%=state%></option><% } %></select></label><button class="operation-full" type="button" id="batch-apply-status">状態を一括変更</button></div>
+  </section>
+  <section class="operation-group op-time">
+    <h3 class="operation-heading"><span aria-hidden="true">↔</span> 日程調整</h3>
+    <div class="operation-grid">
+      <label class="operation-full">移動時間（±時間）<input type="number" id="batch-shift-hours" value="24" min="-87600" max="87600" step="1"></label><button class="operation-full" type="button" id="batch-shift">日程を一括移動</button>
+      <label class="operation-full">順次配置の開始日時<input type="datetime-local" id="batch-sequence-start" step="3600"></label><button class="operation-full" type="button" id="batch-sequence">同一設備で順次配置</button>
+      <button class="operation-full" type="button" id="batch-pack-followers" title="選択した計画から同一設備の後続を、休日・非稼働時間・設備停止・重複を避けて補正します">選択計画から休日・後続を補正</button>
+      <label class="operation-full operation-check"><input type="checkbox" id="reorder-adjust-schedule" checked>上下移動時、同じ設備の日時も整える</label>
+    </div>
+  </section>
+  <% if(login.delete()){ %><section class="operation-group op-danger"><h3 class="operation-heading"><span aria-hidden="true">!</span> 削除</h3><button type="button" id="batch-delete" class="danger operation-full">選択計画を削除</button></section><% } %>
+</div></section>
+<% } %>
+<% if(login.admin()){ %>
+<section id="schedule-reset-section" class="schedule-reset-section" hidden aria-label="ｽｹｼﾞｭｰﾙ初期化">
+  <strong>ｽｹｼﾞｭｰﾙの初期化</strong>
+  <p>現在の工場の全計画を初期化します。検索条件・表示期間は適用されません。</p>
+  <button type="button" id="schedule-reset-open" class="danger">すべてのｽｹｼﾞｭｰﾙを初期化</button>
+</section>
+
+<% } %>
+<%-- 通知は業務ﾃﾞｰﾀを変更しない。重大・注意・確認でｱｲｺﾝと色を変えてお知らせする。 --%>
+<%-- 警告は重大・注意・確認の全区分を表示。全体と区分別の折りたたみは閲覧上の操作のみ。 --%>
+<div class="board-notice-row">
+<details id="planning-notifications" class="planning-notifications" aria-label="生産計画のお知らせ">
+  <summary class="planning-notices-heading"><strong>お知らせ</strong><span id="planning-notices-summary" aria-live="polite"><span class="severity-count severity-count-critical"><svg class="severity-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12h10"/></svg>重大 <b>0</b>件</span><span class="severity-count severity-count-warning"><svg class="severity-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 20H2z"/><path d="M12 8v5m0 3v1"/></svg>注意 <b>0</b>件</span><span class="severity-count severity-count-info"><svg class="severity-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 10v7m0-11v1"/></svg>確認 <b>0</b>件</span></span></summary>
+  <div class="planning-notices-inner">
+    <div id="planning-notices-content" class="planning-notices-content" role="status">お知らせを確認しています。</div>
+  </div>
+</details>
+</div>
+<%-- 通知の直下に検索条件を置く。開閉しても入力値を保持し、見出しの解除は開閉と干渉させない。 --%>
+<details class="board-search-disclosure" id="board-search-disclosure"><summary>検索・ﾌｨﾙﾀｰ <span id="board-search-summary">0件</span></summary>
+<div class="board-search-body"><form class="toolbar" id="board-filter" method="get">
+<label>手配No.・品番・設備・備考<input name="q" value="<%=h(request.getParameter("q"))%>" placeholder="ｷｰﾜｰﾄﾞで検索" maxlength="100"></label>
+<label>状態<select name="status"><option value="">すべて</option><% for(String state:Inputs.STATUSES){ %><option <%=state.equals(request.getParameter("status"))?"selected":""%>><%=state%></option><% } %></select></label>
+<label>一致方法<select id="board-match"><option value="partial">部分一致</option><option value="exact">完全一致</option></select></label>
+<label>検索期間<select id="board-search-scope"><option value="all">全期間</option><option value="visible">表示期間内</option><option value="custom">期間指定</option></select></label>
+<label>期間開始<input id="board-search-from" type="date" disabled></label><label>期間終了<input id="board-search-to" type="date" disabled></label>
+<small id="board-filter-result" role="status" aria-live="polite"></small>
+<input name="from" type="hidden" value="<%=h(request.getAttribute("from"))%>">
+<label>設備<select id="board-machine"><option value="">すべて</option><% for(Map<String,String> m:(List<Map<String,String>>)request.getAttribute("machineOptions")){ %><option><%=h(m.get("code"))%></option><% } %></select></label>
+<button type="button" id="board-filter-clear">絞り込み解除</button>
+</form></div></details>
+<section class="panel timeline-panel" aria-label="生産計画ｶﾞﾝﾄﾁｬｰﾄ"><div class="timeline-toolbar"><strong>生産ｽｹｼﾞｭｰﾙ</strong><div class="date-controls gantt-date-stepper"><button type="button" data-shift="-1" class="gantt-nav-button">‹ 前日</button><input type="date" id="gantt-current-date" class="gantt-current-date-input" aria-label="表示基準日"><button type="button" data-shift="1" class="gantt-nav-button">翌日 ›</button></div><label class="scale-control">表示単位<select id="scale"><option value="1">24時間表示</option><option value="3">3時間表示</option><option value="24" selected>週間表示（日単位）</option></select></label><label class="gantt-auto-zoom"><input type="checkbox" id="gantt-auto-zoom" checked>倍率を自動</label></div>
+<div class="gantt-view-controls">
+<label>期間<select id="gantt-days"><option value="7">7日</option><option value="14">14日</option><option value="30" selected>30日（標準）</option><option value="50">50日</option></select></label>
+<label>作業区分<select id="gantt-worktype"><option value="">すべて</option><% for(String type:Inputs.WORK_TYPES){ %><option value="<%=h(type)%>"><%=h(type)%></option><% } %></select></label>
+<label>優先1<select id="gantt-sort"><option value="display_order">標準順</option><option value="machine">号機順</option><option value="due">納期順</option><option value="start">開始日時順</option><option value="registered">登録順</option><option value="part">品番順</option><option value="order">手配番号順</option><option value="custom">任意順</option></select></label>
+<label>方向<select id="gantt-sort-direction"><option value="asc">昇順</option><option value="desc">降順</option></select></label>
+<label>優先2<select id="gantt-sort-second"><option value="">指定なし</option><option value="machine">号機順</option><option value="due">納期順</option><option value="start">開始日時順</option><option value="registered">登録順</option><option value="part">品番順</option><option value="order">手配番号順</option><option value="custom">任意順</option></select></label>
+<label>方向<select id="gantt-sort-second-direction"><option value="asc">昇順</option><option value="desc">降順</option></select></label><button type="button" id="gantt-sort-reset">標準順に戻す</button>
+<% if(login.admin()){ %><button type="button" id="gantt-sort-save-default">この並び順を工場の標準に保存</button><% } %>
+<%-- 表示ｸﾞﾙｰﾌﾟを切り替えるだけ。display_orderや設備割当は一切更新しない。 --%>
+<label>表示方式<select id="gantt-group-mode"><option value="machine">設備別（通常）</option><option value="group" selected>ｸﾞﾙｰﾌﾟ別</option><option value="order">手配No.別</option></select></label><button type="button" id="gantt-groups-expand" hidden>全ｸﾞﾙｰﾌﾟを展開</button><button type="button" id="gantt-groups-collapse" hidden>全ｸﾞﾙｰﾌﾟを折りたたむ</button>
+<label class="gantt-check"><input type="checkbox" id="gantt-warnings-only">警告のみ</label>
+<label class="gantt-check"><input type="checkbox" id="gantt-precise" checked>正確な時刻幅</label>
+<label class="gantt-check"><input type="checkbox" id="gantt-show-remarks" checked>備考を表示</label>
+<label class="gantt-check"><input type="checkbox" id="gantt-auto-follow" checked>後続を自動調整</label>
+<label class="gantt-check"><input type="checkbox" id="gantt-preserve-gap" checked>計画間の空き時間を維持</label>
+<label class="gantt-check"><input type="checkbox" id="gantt-auto-snap" checked>空き枠へ吸着</label>
+<% if(login.admin()){ %><button type="button" id="gantt-holiday-toggle" aria-pressed="false" title="日付の見出しを1回ｸﾘｯｸすると登録・解除できます">休日をﾜﾝﾀｯﾁ編集</button><% } %>
+<button type="button" id="gantt-export">表示対象をCSV出力</button>
+<button type="button" id="gantt-pref-reset">表示設定を初期化</button>
+</div>
+<p id="holiday-gantt-note" class="holiday-gantt-note" role="status" aria-live="polite" hidden></p><%-- 件数・検索・閲覧範囲を1つの帯にまとめ、ｶﾞﾝﾄの縦方向の表示面積を確保する。 --%>
+<details class="gantt-summary-disclosure" id="gantt-summary-disclosure"><summary>件数・検索・表示情報</summary>
+<div class="gantt-overview-row">
+  <div id="gantt-kpis" class="gantt-kpis" aria-live="polite"></div>
+  <div class="gantt-search-jump"><label>計画検索 <input id="gantt-search-jump" type="search" maxlength="100" aria-label="手配No.・品番・計画IDで検索" placeholder="手配No.・品番・計画ID"></label><button type="button" id="gantt-search-go">検索してｼﾞｬﾝﾌﾟ</button></div>
+  <small id="gantt-navigation-range" class="gantt-navigation-range" aria-live="polite"></small>
+</div>
+</details>
+<%-- 「基準計画との比較」表示は廃止。DB・確定済ｽﾅｯﾌﾟｼｮｯﾄは変更しない。 --%>
+<details id="gantt-capacity" class="gantt-capacity"><summary>設備別負荷・空き時間</summary><div id="gantt-capacity-table" class="table-scroll"></div></details>
+<div class="timeline-legend"><div id="status-color-legend" class="status-color-legend" aria-label="ｽﾃｰﾀｽ別のﾊﾞｰ色"></div><div class="legend-symbols"><span>│ 今日</span><span>┆ 納期</span><span>□ 登録休日</span><span>▨ 非稼働</span><span>⏸ 停止・再開</span><span>⚠ 注意</span><span>赤枠：既存の重複</span></div></div><p id="gantt-message" role="status"></p>
+<div id="gantt" class="gantt-scroll"></div>
+<div id="gantt-minimap" class="gantt-minimap" aria-label="ｶﾞﾝﾄ期間全体のﾐﾆﾏｯﾌﾟ"><div id="gantt-minimap-bars" class="gantt-minimap-bars"></div><div id="gantt-minimap-viewport" class="gantt-minimap-viewport"></div></div>
+<%-- 休日影響の確認欄は生産ｽｹｼﾞｭｰﾙ（ｶﾞﾝﾄ＋ﾐﾆﾏｯﾌﾟ）の直下に配置し、初期状態では閉じておく。 --%>
+</section>
+<div id="gantt-holiday-impact-slot" class="gantt-holiday-impact-slot"></div>
+<%-- Excel形式は同じ計画ﾃﾞｰﾀを一覧化するだけ。編集・削除は既存の計画処理へ渡す。 --%>
+<section id="planning-excel-view" class="panel planning-excel-view" hidden aria-label="Excel形式表示">
+  <div class="planning-excel-heading"><strong>Excel形式表示</strong><span id="planning-excel-count" role="status"></span><button type="button" id="planning-excel-prev">前へ</button><span id="planning-excel-page"></span><button type="button" id="planning-excel-next">次へ</button><button type="button" id="planning-excel-columns">表示列を選択</button></div>
+  <div class="planning-excel-scroll"><table id="planning-excel-table"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<%-- 生産状況・実績の個別ﾍﾟｰｼﾞを工程表内の閉じられる詳細へ統合する。 --%>
+<%@ include file="plan-monitor.jspf" %>
+<details class="board-disclosure planning-fold-row" id="plan-list"><summary><span class="planning-fold-title">計画一覧（期間外・日時未設定も確認）</span><small id="board-count" class="planning-fold-count"></small></summary>
+
+<div class="plan-list-tools" aria-label="計画一覧の選択操作">
+  <span class="plan-list-help">計画のﾁｪｯｸﾏｰｸで複数選択できます（上限100件）</span>
+  <strong id="board-list-selected-count" role="status" aria-live="polite">0件選択</strong>
+  <button type="button" id="board-list-clear" class="plan-list-clear" disabled>選択解除</button>
+  <% if(login.delete()){ %><button type="button" id="board-list-delete" class="plan-list-delete danger" disabled>選択した計画を一括削除</button><% } %>
+</div>
+<div class="table-scroll"><table id="board-table"><thead><tr><th class="plan-select-heading"><% if(login.delete()){ %><input type="checkbox" id="board-check-all" aria-label="表示中の計画を一括選択" title="表示中の計画を一括選択（最大100件）"> <% } %>選択・操作</th><th>設備</th><th>品番・品名</th><th>手配No.</th><th>状態</th><th>必要数</th><th>達成率</th><th>開始</th><th>完了</th><th>納期</th><th>注意事項</th></tr></thead><tbody></tbody></table></div></details>
+<%@ include file="decision-tools.jspf" %>
+<section class="board-disclosure" id="planning-extras-panel" aria-label="計画管理">
+  <div id="advanced-actions" class="advanced-actions" data-permission="<%=login.admin()?"admin":canEdit?"edit":"view"%>">
+    <section class="operation-group op-state">
+      <h3 class="operation-heading"><span aria-hidden="true">✓</span> 計画操作</h3>
+      <small class="operation-note">対象計画を1件選択</small>
+      <div class="operation-grid"><button type="button" id="advanced-lock">計画を固定</button><button type="button" id="advanced-unlock">固定解除（管理者）</button><button type="button" id="advanced-pause" class="operation-warning">一時停止</button><button type="button" id="advanced-resume">再開（進行中）</button><button type="button" id="advanced-colors-batch">選択計画の色を変更</button></div>
+    </section>
+    <section class="operation-group op-time">
+      <h3 class="operation-heading"><span aria-hidden="true">↔</span> 日程・工程調整</h3>
+      <div class="operation-grid"><button type="button" id="advanced-split">選択計画を分割</button><button type="button" id="advanced-due">納期から開始を逆算</button><button class="operation-full" type="button" id="advanced-auto-setup">品目の型替え時間を自動挿入</button></div>
+    </section>
+    <section class="operation-group op-save">
+      <h3 class="operation-heading"><span aria-hidden="true">▣</span> 計画の保存・復元</h3>
+      <div class="operation-grid"><label class="operation-full">保存名<input id="snapshot-title" type="text" maxlength="120" placeholder="例：11月第4週 確定案" aria-label="保存時点の名称"></label><label class="operation-full">保存種別<select id="snapshot-type" aria-label="保存種別"><option value="BASELINE">基準計画</option><option value="SCENARIO">比較用ｼﾅﾘｵ</option></select></label><button class="operation-full" type="button" id="snapshot-create">現在の計画を保存</button><label class="operation-full operation-divider">保存済み計画<select id="snapshot-select" aria-label="保存済み計画"><option value="">保存時点を選択</option></select></label><button class="operation-full operation-warning" type="button" id="snapshot-restore">差分を比較・復元ﾌﾟﾚﾋﾞｭｰ</button></div>
+    </section>
+    <details class="operation-group op-time"><summary class="operation-heading"><span aria-hidden="true">◷</span> 設備の稼働・停止時間</summary>
+      <div class="operation-grid">
+      <label class="operation-full">設備<input id="advanced-machine" list="advanced-machine-options" placeholder="設備ｺｰﾄﾞ"></label><datalist id="advanced-machine-options"></datalist>
+      <label class="operation-full">曜日<select id="advanced-weekday"><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option><option value="7">日</option></select></label>
+      <label>稼働開始<input id="advanced-hours-start" type="time" value="08:00"></label><label>稼働終了<input id="advanced-hours-end" type="time" value="17:00"></label>
+      <button class="operation-full" type="button" id="advanced-hours-add">曜日別の稼働時間を登録</button><div class="operation-full operation-results" id="advanced-hour-list"></div>
+      <%-- 工場・設備の非稼働枠は計画別設定より優先して表示し、保存前に影響候補を確認する。 --%>
+      <label class="operation-full operation-divider">非稼働の適用範囲<select id="advanced-nonwork-scope"><option value="FACTORY">工場共通</option><option value="MACHINE">選択した設備</option></select></label>
+      <label class="operation-full">非稼働の曜日<select id="advanced-nonwork-weekday"><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option><option value="7">日</option></select></label>
+      <label>非稼働開始<input id="advanced-nonwork-start" type="time" value="12:00"></label><label>非稼働終了<input id="advanced-nonwork-end" type="time" value="13:00"></label>
+      <button class="operation-full" type="button" id="advanced-nonwork-add">非稼働時間を登録</button><div class="operation-full operation-results" id="advanced-nonwork-list"></div>
+      <label class="operation-full operation-divider">停止開始<input id="advanced-down-start" type="datetime-local"></label><label class="operation-full">停止終了<input id="advanced-down-end" type="datetime-local"></label><label class="operation-full">停止理由<input id="advanced-down-reason" maxlength="255" placeholder="機械故障・保全など"></label>
+      <button class="operation-full operation-warning" type="button" id="advanced-downtime-add">設備停止を登録</button><div class="operation-full operation-results" id="advanced-down-list"></div>
+      </div>
+    </details>
+    <details class="operation-group op-select"><summary class="operation-heading"><span aria-hidden="true">⇄</span> 設備ｺｰﾄﾞの表示用対応</summary>
+      <div class="operation-grid"><small class="operation-note operation-full">実績照合には使用しません</small><label class="operation-full">成形日報の種類<select id="advanced-map-source"><option value="RESIN_DAILY">樹脂成形日報</option><option value="RUBBER_DAILY">ｺﾞﾑ成形日報</option></select></label><label class="operation-full">日報の設備ｺｰﾄﾞ<input id="advanced-map-old" placeholder="例：P1" maxlength="100"></label><label class="operation-full">工程表の設備ｺｰﾄﾞ<input id="advanced-map-new" list="advanced-machine-options" placeholder="例：P-1" maxlength="100"></label><button class="operation-full" id="advanced-map-save" type="button">設備ｺｰﾄﾞ対応を保存</button><div class="operation-full operation-results" id="advanced-mapping-list"></div></div>
+    </details>
+    <section class="operation-group op-warning"><h3 class="operation-heading"><span aria-hidden="true">⚠</span> 警告・材料確認</h3><button class="operation-full" type="button" id="advanced-issues">警告の計画だけ表示</button><details class="operation-material"><summary>材料不足・未設定の確認</summary><div id="advanced-material-list"></div></details></section>
+    <p id="advanced-message" hidden role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+
+</section>
+<%-- 右側ﾊﾟﾈﾙはﾓｰﾀﾞﾙでｷｰﾎﾞｰﾄﾞﾌｫｰｶｽを保ち、未保存入力を閉じる前に確認する。 --%>
+<%-- ================================================== --%>
+<%-- ① 生産計画の簡単入力：対象→日時→数量の順に並べ、詳細は必要時だけ表示。 --%>
+<%-- 項目名・保存形式は従来と同じ。並び替えのみｸﾗｲｱﾝﾄ側で実行する。 --%>
+<%-- ================================================== --%>
+<dialog id="plan-editor" class="editor-drawer" aria-labelledby="editor-title">
+  <div class="drawer-heading">
+    <div class="editor-heading-text"><h2 id="editor-title">生産計画の編集</h2><div id="editor-plan-context" class="editor-plan-context" hidden></div><p id="editor-state" role="status" aria-live="polite"></p><p id="editor-input-guide" class="editor-input-guide" role="status" aria-live="polite">必須の基本情報を確認してください。</p></div>
+    <div class="editor-heading-actions"><a class="button" href="<%=ctx%>/Help" target="_blank" rel="noopener">使い方</a><button type="button" id="editor-close" aria-label="編集を閉じる">閉じる</button></div>
+    <div id="editor-alert" hidden role="status" aria-live="polite"></div>
+  </div>
+
+  <form id="quick-plan"><input type="hidden" name="id"><input type="hidden" name="version"><input type="hidden" name="copyFrom">
+    <div id="editor-fields" class="editor-form-sections">
+      <%-- ② 対象と基本情報：品目検索は候補があるときだけ展開。 --%>
+      <section class="editor-group" aria-labelledby="editor-group-basic-title">
+        <div class="editor-group-heading"><span class="editor-step">01</span><h3 id="editor-group-basic-title">対象・基本情報</h3></div>
+        <div id="editor-master-picker" class="master-picker">
+          <label for="item-search">品目ﾏｽﾀから選択（生産は必須）</label>
+          <p class="editor-master-legend"><span class="editor-origin master">ﾏｽﾀ自動</span> <span class="editor-origin calc">自動計算</span> <span class="editor-origin manual">手入力</span> <span>必須項目には * を表示</span></p>
+          <div id="editor-master-status" role="status" aria-live="polite" class="editor-master-status">品目を選択してください。</div>
+          <%-- 品目選択時に工場別L/R登録を照合した結果を示し、相手品目の確認漏れを防ぐ。 --%>
+          <p id="editor-lr-auto-status" class="editor-lr-auto-status" role="status" aria-live="polite" hidden></p>
+          <a id="editor-master-link" href="<%=ctx%>/Items" target="_blank" rel="noopener" hidden>品目ﾏｽﾀを確認・修正</a>
+          <div class="editor-search-row"><input id="item-search" type="search" maxlength="255" placeholder="品番・品名で検索（2文字以上）" autocomplete="off" aria-controls="item-picker-options" aria-expanded="false"><button type="button" id="item-browse" aria-controls="item-picker-options" aria-expanded="false">一覧から選択</button></div>
+          <div id="item-picker-options" class="editor-picker-options" hidden>
+            <select id="item-results" size="6" aria-label="品目一覧（選択するとﾌｫｰﾑに反映）"></select>
+            <div class="editor-picker-actions"><small id="item-results-note">候補を選ぶと反映</small><div id="item-browse-pages" class="item-browse-pages" hidden><button id="item-browse-prev" type="button">‹ 前へ</button><span id="item-browse-page-label"></span><button id="item-browse-next" type="button">次へ ›</button></div></div>
+          </div>
+        </div>
+        <div id="editor-group-basic" class="editor-field-grid"></div>
+      </section>
+
+      <%-- ③ 日程・工数と数量：ﾃﾞｽｸﾄｯﾌﾟでは左右並列、ﾀﾌﾞﾚｯﾄでは縦並び。 --%>
+      <div class="editor-two-columns">
+        <section class="editor-group" aria-labelledby="editor-group-schedule-title">
+          <div class="editor-group-heading"><span class="editor-step">02</span><h3 id="editor-group-schedule-title">日程・作業時間</h3></div>
+          <div id="editor-group-schedule" class="editor-field-grid"></div>
+          <%-- 手動設定を補正する場合、明示的な操作と保存前の差分確認を必須とする。 --%>
+          <label class="inline holiday-adjust-choice"><input type="checkbox" id="holiday-adjust">休日・非稼働時間に合わせて補正（保存前に差分確認）</label>
+
+          <div class="editor-shortcuts" id="editor-time-shortcuts"><button type="button" id="editor-snap-after" class="editor-snap-after">前工程の終了へ</button><span>開始を入力</span><button type="button" data-editor-date="today">今日</button><button type="button" data-editor-time="08:00">8:00</button><button type="button" data-editor-time="20:00">20:00</button></div>
+          <div class="editor-shortcuts" id="editor-hour-shortcuts"><span>工数を入力</span><button type="button" data-editor-hours="2">2時間</button><button type="button" data-editor-hours="8">8時間</button><button type="button" data-editor-hours="24">24時間</button></div>
+        </section>
+        <section class="editor-group" id="editor-quantity-section" aria-labelledby="editor-group-quantity-title">
+          <div class="editor-group-heading"><span class="editor-step">03</span><h3 id="editor-group-quantity-title">数量・成形条件</h3></div>
+          <div id="editor-group-quantity" class="editor-field-grid"></div>
+          <p class="editor-section-hint">品目ﾏｽﾀのｻｲｸﾙ・取り数と必要個数から工数を自動計算します。</p>
+          <%-- L/Rは既存の品目選択・計画保存に追加する。単品は従来の経路を維持する。 --%>
+          <details id="editor-lr-section" class="editor-lr-section"><summary>L/Rｾｯﾄ生産（必要な場合のみ）</summary>
+            <label>生産方式<select name="lrMode" id="editor-lr-mode"><option value="SINGLE">単品成形</option><option value="SAME_MACHINE">L/Rｾｯﾄ・同一設備</option><option value="SEPARATE_MACHINE">L/Rｾｯﾄ・異なる設備</option></select></label>
+            <div id="editor-lr-fields" hidden>
+              <label>選択品番の側<select name="lrPrimarySide" id="editor-lr-side"><option value="L">L側</option><option value="R">R側</option></select></label>
+              <label>相手品番を検索<input type="search" id="editor-lr-search" maxlength="100" placeholder="品番・品名で検索"></label>
+              <select id="editor-lr-results" size="4" aria-label="相手品番の候補" hidden></select>
+              <input type="hidden" name="lrOtherItem" id="editor-lr-other-item">
+              <input type="hidden" name="lrOtherVersion" id="editor-lr-other-version">
+              <p id="editor-lr-selected" role="status">相手品番を選択してください。</p>
+              <label>相手品番の必要個数<input type="number" name="lrOtherQuantity" id="editor-lr-quantity" min="1" step="1" inputmode="numeric"><small id="editor-lr-quantity-hint" hidden>必要個数を自動反映</small></label>
+              <label>相手品番の手配個数（任意）<input type="number" name="lrOtherOrderQuantity" id="editor-lr-order-quantity" min="0" step="1" inputmode="numeric"></label>
+              <label>相手品番の手配No.<input type="text" name="lrOtherOrder" id="editor-lr-order" maxlength="100"></label>
+              <label>相手品番の納期<input type="date" name="lrOtherDue" id="editor-lr-due"></label>
+              <label id="editor-lr-same-due-label" class="inline" hidden><input type="checkbox" name="lrSameDue" id="editor-lr-same-due">納期を同一にする</label>
+              <label id="editor-lr-cycle-label">共通ｻｲｸﾙ（長い方を自動採用）<input type="number" name="lrCommonCycle" id="editor-lr-cycle" min="0.01" max="36000" step="0.01" readonly></label>
+              <div id="editor-lr-separate" hidden><label>相手品番の設備<select name="lrOtherMachine" id="editor-lr-machine"></select></label>
+                <label>相手品番の開始日<input type="date" name="lrOtherStartDate" id="editor-lr-start-date"></label>
+                <label>相手品番の開始時刻<input type="time" name="lrOtherStartTime" id="editor-lr-start-time"></label></div>
+              <p id="editor-lr-warning" role="status"></p>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <%-- ④ 同じ案件に属する計画だけを任意でまとめる。未所属の従来計画も保持する。 --%>
+      <details class="editor-advanced" id="editor-group-section">
+        <summary>04　ｸﾞﾙｰﾌﾟ化設定</summary>
+        <label>ｸﾞﾙｰﾌﾟ化<select name="groupMode" id="editor-group-mode"><option value="none">ｸﾞﾙｰﾌﾟ化しない</option><option value="existing">既存ｸﾞﾙｰﾌﾟに追加</option><option value="new">新規ｸﾞﾙｰﾌﾟを作成</option></select></label>
+        <div id="editor-group-group" class="editor-field-grid"></div>
+        <label id="editor-new-group-label" hidden>新しいｸﾞﾙｰﾌﾟ名<input name="newGroupName" id="editor-new-group-name" maxlength="120" placeholder="案件名を入力"></label>
+      </details>
+      <%-- ⑤ 低頻度項目は初期状態で閉じ、最短操作では入力不要。 --%>
+      <details class="editor-advanced" id="editor-advanced">
+        <summary>05　詳細・備考・計算値 </summary>
+        <div id="editor-group-details" class="editor-field-grid"></div>
+        <div class="editor-calculated-heading" id="editor-calculated-heading">自動計算値（参照用）</div>
+        <div id="editor-group-calculated" class="editor-field-grid"></div>
+      </details>
+      <%-- 個別の非稼働枠は保存済み計画にだけ紐付ける。基本計画の入力途中では表示のみ。 --%>
+      <details class="editor-advanced" id="editor-worktime-section">
+        <summary>06　稼働時間設定</summary>
+        <p>工場共通 → 設備別 → この計画の順に適用します。日別の例外はｶﾞﾝﾄﾊﾞｰの右ｸﾘｯｸから設定します。</p>
+        <div id="editor-worktime-list" role="status">計画を保存すると個別の非稼働時間を設定できます。</div>
+        <% if(canEdit){ %><div class="editor-worktime-controls"><label>曜日<select id="editor-off-weekday"><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option><option value="7">日</option></select></label><label>非稼働開始<input id="editor-off-start" type="time" value="00:00"></label><label>非稼働終了<input id="editor-off-end" type="time" value="02:00"></label><button type="button" id="editor-off-add">この計画に追加</button></div><% } %>
+      </details>
+      <div id="editor-hidden-fields" hidden></div>
+    </div>
+
+    <p id="aux-editor-hint" class="editor-section-hint" hidden></p>
+    <div class="editor-footer">
+      <p id="calculation-preview" class="editor-result" role="status" aria-live="polite">数量・開始日時の入力後、計算結果を確認できます。</p>
+      <div class="editor-footer-row editor-save-layout">
+        <div class="editor-save-settings" aria-label="保存時の動作設定">
+          <span id="editor-auto-policy" class="editor-auto-policy" hidden>工数・完了日時：自動計算（休日・非稼働考慮）</span>
+          <label class="inline editor-calculate"><input type="checkbox" id="calculate-on-save" checked>保存時に工数・完了日時を計算</label>
+          <label class="inline editor-shift"><input type="checkbox" id="editor-shift-followers" checked>後続を自動調整</label>
+        </div>
+        <button class="primary" type="submit" id="editor-save">✓ 保存内容を確認</button>
+      </div>
+      <div class="editor-utility-row">
+        <details class="editor-extra" id="editor-extra"><summary>その他の操作</summary><div class="editor-extra-actions"><button type="button" id="editor-copy">複製して新規作成</button></div></details>
+        <%-- 削除は補助操作に分離。既存計画のみ表示し、差分ﾌﾟﾚﾋﾞｭｰ→確定を経由する。 --%>
+        <% if(login.delete()){ %><button type="button" id="editor-delete" class="danger" hidden title="計画を一覧から削除（履歴保持・直前操作で取消可能）">計画を削除</button><% } %>
+      </div>
+    </div>
+  </form>
+  <details id="history-panel"><summary>変更履歴（最新30件）</summary><div id="plan-history"></div></details>
+</dialog>
+<dialog id="change-preview" aria-labelledby="preview-title" class="review-dialog">
+  <div class="review-dialog-header"><h2 id="preview-title">変更内容の確認</h2><div id="change-summary" class="review-summary"></div></div>
+  <div class="review-dialog-body"><div id="change-content"></div><div id="change-calendar-notes" class="holiday-review-notes" role="status"></div><div id="change-warnings" class="notice" role="status"></div></div>
+  <div class="review-dialog-footer"><button id="change-cancel" type="button" autofocus>編集に戻る</button><button id="change-commit" class="primary" type="button">この内容で確定</button></div>
+</dialog>
+
+<% if(login.admin()){ %>
+<dialog id="schedule-reset-dialog" aria-labelledby="schedule-reset-title">
+  <form id="schedule-reset-form" autocomplete="off">
+    <h2 id="schedule-reset-title">全ｽｹｼﾞｭｰﾙの初期化</h2>
+    <div class="schedule-reset-summary"><span id="schedule-reset-factory"></span><strong id="schedule-reset-count" aria-live="polite">確認中…</strong></div>
+    <p id="schedule-reset-details"></p>
+    <p class="schedule-reset-warning">全期間・全設備・全状態の生産計画を一覧から除外します。固定計画も含み、実績との紐づけは解除します。計画・割当の履歴、元日報実績、ﾏｽﾀ、休日・設備設定は保持します。</p>
+    <p class="schedule-reset-warning">この操作は「直前操作を取消」の対象外です。必要なﾃﾞｰﾀをﾊﾞｯｸｱｯﾌﾟしてから実行してください。</p>
+    <label for="schedule-reset-password">初期化ﾊﾟｽﾜｰﾄﾞ</label>
+    <input type="password" id="schedule-reset-password" autocomplete="off" maxlength="128" required>
+    <p id="schedule-reset-error" role="alert" class="schedule-reset-error"></p>
+    <div class="schedule-reset-actions"><button id="schedule-reset-cancel" type="button" autofocus>ｷｬﾝｾﾙ</button><button id="schedule-reset-confirm" class="danger" type="submit" disabled>すべて初期化する</button></div>
+  </form>
+</dialog>
+<% } %>
+
+<link rel="stylesheet" href="<%=ctx%>/css/workbench.css?v=20261203-editor01">
+<script defer src="<%=ctx%>/js/schedule-slots.js?v=20261124-num25"></script>
+<script defer src="<%=ctx%>/js/workbench.js?v=20261203-editor01"></script>
+<script defer src="<%=ctx%>/js/lr-planning.js?v=20261202-lr01"></script>
+<script defer src="<%=ctx%>/js/planning-excel.js?v=20261203-order03"></script>
+<link rel="stylesheet" href="<%=ctx%>/css/planning-excel.css?v=20261203-order02">
+
+<link rel="stylesheet" href="<%=ctx%>/css/decision-center.css?v=20261124-num25">
+<link rel="stylesheet" href="<%=ctx%>/css/planning-notifications.css?v=20261124-num25">
+<script defer src="<%=ctx%>/js/decision-center.js?v=20261124-num25"></script>
+<script defer src="<%=ctx%>/js/planning-notifications.js?v=20261130-extra01"></script>
+<link rel="stylesheet" href="<%=ctx%>/css/advanced-ui.css?v=20261129-rowbg01">
+<script defer src="<%=ctx%>/js/advanced-ui.js?v=20261129-rowbg02"></script>
+
+
+<%-- 手配番号のある生産計画だけに実績を表示。読取APIを利用し元日報を変更しない。 --%>
+<link rel="stylesheet" href="<%=ctx%>/css/plan-progress.css?v=20261124-match26">
+<script defer src="<%=ctx%>/js/plan-progress.js?v=20261124-direct31"></script>
+<link rel="stylesheet" href="<%=ctx%>/css/actual-dashboard.css?v=20261124-match26">
+<link rel="stylesheet" href="<%=ctx%>/css/insights.css?v=20261124-num25">
+<script defer src="<%=ctx%>/js/actual-dashboard.js?v=20261124-match26"></script>
+<script defer src="<%=ctx%>/js/insights.js?v=20261124-num25"></script>
+<link rel="stylesheet" href="<%=ctx%>/css/planning-fold.css?v=20261124-num25">
